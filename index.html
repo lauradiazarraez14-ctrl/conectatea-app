@@ -143,6 +143,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--superficie);bor
 nav.tabs .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 nav.tabs button{background:none;border:0;padding:10px 4px 12px;font-size:12px;font-weight:700;color:var(--tenue);display:flex;flex-direction:column;align-items:center;gap:4px}
 nav.tabs button b{display:block;width:26px;height:4px;border-radius:2px}
+nav.tabs button{position:relative}
+.globo{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E0483E;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--superficie)}
+.globo[hidden]{display:none}
 nav.tabs button[aria-current="page"]{color:var(--verde)}
 nav.tabs button[aria-current="page"] b{background:var(--verde)}
 nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
@@ -395,7 +398,7 @@ Entrad cuando tengáis un rato.</p>
 <nav class="tabs" id="tabs" hidden><div class="in">
   <button data-ir="inicio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Mi semana<b></b></button>
   <button data-ir="registro"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Registro<b></b></button>
-  <button data-ir="materiales"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Materiales<b></b></button>
+  <button data-ir="materiales"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Materiales<span class="globo" hidden aria-label="Novedades"></span><b></b></button>
   <button data-ir="escuela"><svg viewBox="0 0 24 24"><path d="M3 5.5C3 4.7 3.7 4 4.5 4H10c1.1 0 2 .9 2 2v13c0-.8-.7-1.5-1.5-1.5h-6c-.8 0-1.5-.7-1.5-1.5z"/><path d="M21 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v13c0-.8.7-1.5 1.5-1.5h6c.8 0 1.5-.7 1.5-1.5z"/></svg>Escuela<b></b></button>
 </div></nav>
 
@@ -479,6 +482,7 @@ function mostrar(v){
   $('barra').hidden = !barra; document.body.classList.toggle('con-barra', barra);
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.ir === v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
   if (v === 'registro'){ $('f-reg').hidden = false; $('reg-ok').hidden = true; }
+  if (v === 'materiales') marcarVistos();
   window.scrollTo(0, 0);
 }
 
@@ -539,12 +543,13 @@ function pintar(){
   $('esc-semana').hidden = !conEscuela.length;
   $('esc-lista').replaceChildren(...conEscuela.map(t => el('div', {class:'tarjeta'}, el('ul', {class:'tareas'}, tarea(t)))));
   const m = d.materiales;
+  calcularNovedades(m);
   $('apoyos-laura').replaceChildren(...(m.laura.length ? m.laura.map(apoyoLaura) : [el('p', {class:'vacio'}, 'Todavía no hay apoyos.')]));
   $('apoyos-suyos').replaceChildren(...m.suyos.map(a => el('div', {class:'tarjeta'},
     archivoFila(a, 'FOTO'),
-    el('p', {class:'linea'}, ...(a.respuesta ? [el('strong', {}, 'Laura: '), a.respuesta] : [a.pendiente === false ? 'Lo has hecho tú.' : 'Lo has subido tú. Laura lo revisará y te dirá algo.'])))));
+    el('p', {class:'linea'}, ...(a.respuesta ? [el('strong', {}, 'Laura: '), a.respuesta, NOVEDADES.has('s:' + a.id + ':' + a.respuesta.length) ? el('span', {class:'nuevo'}, 'Nuevo') : null] : [a.pendiente === false ? 'Lo has hecho tú.' : 'Lo has subido tú. Laura lo revisará y te dirá algo.'])))));
   $('sesiones').replaceChildren(...(m.sesiones.length ? m.sesiones.map(g => el('div', {class:'tarjeta'},
-    el('div', {class:'fila'}, el('div', {class:'ico'}, 'SES'), el('div', {class:'txt'}, el('h4', {}, g.titulo), el('p', {}, g.fecha || ''))),
+    el('div', {class:'fila'}, el('div', {class:'ico'}, 'SES'), el('div', {class:'txt'}, el('h4', {}, g.titulo, NOVEDADES.has('v:' + (g.video || g.resumen)) ? el('span', {class:'nuevo'}, 'Nuevo') : null), el('p', {}, g.fecha || ''))),
     el('div', {class:'dos'},
       g.video ? el('button', {class:'mini', onclick: () => abrir(g.video, g.titulo, 'VÍDEO')}, 'Ver vídeo') : null,
       g.resumen ? el('button', {class:'mini', onclick: () => abrir(g.resumen, g.titulo, 'DOC')}, 'Leer resumen') : null))) : [el('p', {class:'vacio'}, 'Todavía no hay sesiones.')]));
@@ -559,6 +564,43 @@ function tarea(t){
   const url = m ? m[0] : (/escuela/i.test(t) ? DATOS.escuela : null);
   return el('li', {}, texto, url ? el('br') : null,
     url ? el('a', {class:'mini tarea-escuela', href:url, target:'_blank', rel:'noopener'}, libroIco(), 'Ir a la Escuela') : null);
+}
+
+// ── Globito de novedades ──
+// Cuenta lo que Laura ha subido o contestado y la madre aún no ha visto (se guarda en su móvil).
+// Sale en la pestaña Materiales y, si el móvil lo permite, en el icono de la app.
+let NOVEDADES = new Set();
+function clavesNovedad(m){
+  const k = [];
+  m.laura.forEach(a => { k.push('a:' + a.id); if (a.cambio && a.cambio.respuesta) k.push('c:' + a.id + ':' + a.cambio.respuesta.length); });
+  m.suyos.forEach(a => { if (a.id && a.respuesta) k.push('s:' + a.id + ':' + a.respuesta.length); });
+  m.informes.forEach(a => k.push('i:' + a.id));
+  m.sesiones.forEach(g => k.push('v:' + (g.video || g.resumen)));
+  return k;
+}
+function calcularNovedades(m){
+  const todas = clavesNovedad(m);
+  let v = local('ctea_vistos_' + TOKEN);
+  // La primera vez solo cuenta como nuevo lo de los últimos 7 días.
+  if (!v){ v = todas.filter(k => !(k.startsWith('a:') && m.laura.some(a => a.nuevo && 'a:' + a.id === k))); local('ctea_vistos_' + TOKEN, v); }
+  NOVEDADES = new Set(todas.filter(k => !v.includes(k)));
+  m.laura.forEach(a => a.nuevo = NOVEDADES.has('a:' + a.id));
+  m.informes.forEach(a => a.nuevo = NOVEDADES.has('i:' + a.id));
+  ponerGlobo(NOVEDADES.size);
+  if (!$('v-materiales').hidden) setTimeout(marcarVistos, 0);
+}
+function ponerGlobo(n){
+  const g = document.querySelector('#tabs [data-ir="materiales"] .globo');
+  g.textContent = n > 9 ? '9+' : n; g.hidden = !n;
+  try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}
+}
+// Al entrar en Materiales se quita el globito; las etiquetas «Nuevo» se quedan hasta la próxima vez que abra la app.
+function marcarVistos(){
+  if (!NOVEDADES.size) return;
+  const v = local('ctea_vistos_' + TOKEN) || [];
+  NOVEDADES.forEach(k => v.push(k));
+  local('ctea_vistos_' + TOKEN, v.slice(-3000));
+  NOVEDADES = new Set(); ponerGlobo(0);
 }
 
 function archivoFila(a, ico){
@@ -619,7 +661,7 @@ function apoyoLaura(a){
     }
   };
   caja.append(ta, env);
-  const estado = a.cambio ? el('p', {class:'linea'}, ...(a.cambio.respuesta ? [el('strong', {}, 'Laura: '), a.cambio.respuesta] : ['Has pedido un cambio. Laura lo revisará y te dirá algo.'])) : null;
+  const estado = a.cambio ? el('p', {class:'linea'}, ...(a.cambio.respuesta ? [el('strong', {}, 'Laura: '), a.cambio.respuesta, NOVEDADES.has('c:' + a.id + ':' + a.cambio.respuesta.length) ? el('span', {class:'nuevo'}, 'Nuevo') : null] : ['Has pedido un cambio. Laura lo revisará y te dirá algo.'])) : null;
   return el('div', {class:'tarjeta'}, archivoFila(a, 'PICTO'), estado,
     el('button', {class:'enlace', type:'button', onclick: () => caja.hidden = !caja.hidden}, 'Pedir un cambio'), caja);
 }
