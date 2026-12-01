@@ -419,7 +419,7 @@ function guardarLlave(v){ try{ v ? localStorage.setItem(CLAVE, v) : localStorage
 function leerLlave(){ try{ return localStorage.getItem(CLAVE); }catch(e){ return null; } }
 
 // Las lecturas se reintentan solas si Google tarda o falla un momento (las escrituras no, para no duplicar).
-const LECTURAS = ['cargar','verRegistro','abrir','entrar','entrarLaura','pendientes','borradores','dudasLaura'];
+const LECTURAS = ['cargar','verRegistro','abrir','descargar','entrar','entrarLaura','pendientes','borradores','dudasLaura'];
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 async function srv(fn, ...args){
   const intentos = LECTURAS.includes(fn) ? 3 : 1;
@@ -562,10 +562,45 @@ function tarea(t){
 }
 
 function archivoFila(a, ico){
-  return el('button', {class:'fila', type:'button', style:'width:100%;background:none;border:0;padding:0;text-align:left;color:inherit', onclick: () => abrir(a.id, a.nombre, a.tipo)},
+  const fila = el('button', {class:'fila', type:'button', style:'width:100%;background:none;border:0;padding:0;text-align:left;color:inherit', onclick: () => abrir(a.id, a.nombre, a.tipo)},
     el('div', {class:'ico c'}, a.tipo || ico),
     el('div', {class:'txt'}, el('h4', {}, a.nombre, a.nuevo ? el('span', {class:'nuevo'}, 'Nuevo') : null), el('p', {}, fecha(a.fecha))),
     el('span', {}, '›'));
+  // PDF y fotos llevan además su botón para guardarlos en el móvil.
+  if (!a.id || (a.tipo !== 'PDF' && a.tipo !== 'FOTO')) return fila;
+  const b = el('button', {class:'mini', type:'button', style:'margin-top:10px'}, 'Descargar');
+  b.onclick = () => descargar(a, b);
+  return [fila, b];
+}
+
+// ── Descargar ──
+// El archivo viene por la app (sin pasar por Drive). En iPhone se abre el menú de compartir («Guardar en Archivos»);
+// en el resto, se descarga directamente.
+async function descargar(a, b){
+  if (b.archivo){ try { await guardarArchivo(b.archivo); } catch(e){} return; }
+  b.disabled = true; b.textContent = 'Preparando…';
+  try {
+    const r = await srv('descargar', TOKEN, LLAVE, a.id);
+    const bin = atob(r.base64); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let nombre = r.nombre;
+    if (r.mime === 'application/pdf' && !/\.pdf$/i.test(nombre)) nombre += '.pdf';
+    b.archivo = new File([bytes], nombre, {type: r.mime});
+    try { await guardarArchivo(b.archivo); b.textContent = 'Descargar'; }
+    catch(e){ b.textContent = 'Ya está. Toca para guardarlo'; } // el iPhone pide un segundo toque si ha tardado
+  } catch(e){
+    b.textContent = 'Descargar';
+    if (!sinAcceso(e)) alert(sinRed(e) ? 'Sin conexión. Descárgalo cuando tengas cobertura.' : 'No se ha podido descargar. Prueba otra vez.');
+  } finally { b.disabled = false; }
+}
+async function guardarArchivo(file){
+  if (esIOS && navigator.canShare && navigator.canShare({files: [file]})){
+    try { await navigator.share({files: [file]}); return; }
+    catch(e){ if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') throw e; }
+  }
+  const u = URL.createObjectURL(file);
+  const l = el('a', {href: u, download: file.name}); document.body.append(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 
 function apoyoLaura(a){
