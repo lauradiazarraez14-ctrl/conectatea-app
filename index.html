@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ConectaTEA</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A777E">
@@ -79,12 +79,15 @@ button{cursor:pointer}
 .tareas li{position:relative;padding-left:22px;font-weight:500}
 .tareas li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
 .vacio{color:var(--tenue);font-size:14px;margin:0}
+.barra{height:10px;background:var(--borde);border-radius:999px;overflow:hidden;margin-top:14px}
+.barra i{display:block;height:100%;width:0;background:var(--marca);transition:width .3s}
 .seccion-tit{font-size:13px;font-weight:700;color:var(--apoyo);text-transform:uppercase;letter-spacing:.8px;margin:22px 0 8px}
 .fila{display:flex;align-items:center;gap:12px}
 .fila .txt{flex:1;min-width:0}
 .fila h4{font-size:15px;font-weight:700;overflow-wrap:anywhere}
 .fila p{margin:2px 0 0;font-size:13px;color:var(--tenue)}
 .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:11px;flex:none;background:var(--menta-suave);color:var(--verde);text-align:center;line-height:1.1}
+.ico.largo{font-size:9px;letter-spacing:-.2px}
 .ico.c{background:var(--coral-suave);color:#B4532F}
 .mini{font-size:13px;font-weight:700;color:var(--verde);background:none;border:1.5px solid var(--borde);border-radius:999px;padding:7px 14px}
 .enlace{background:none;border:0;padding:0;margin-top:10px;font-size:13px;font-weight:700;color:var(--verde);text-decoration:underline}
@@ -94,7 +97,7 @@ button{cursor:pointer}
 .dos{display:flex;gap:8px;margin-top:12px}
 .dos .mini{flex:1;padding:10px}
 .pide{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--superficie);border:1px solid var(--borde);border-radius:999px;padding:4px;margin:4px 0 14px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--superficie);border:1px solid var(--borde);border-radius:999px;padding:4px;margin:4px 0 14px}
 .seg button{border:0;background:transparent;color:var(--apoyo);font-weight:700;font-size:13px;padding:10px 4px;border-radius:999px}
 .seg button[aria-selected="true"]{background:var(--marca);color:#fff}
 .escuela{background:var(--menta-suave);border-color:var(--menta-suave)}
@@ -157,6 +160,7 @@ nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2
 .ico{background:var(--turq-pastel);color:var(--turq-pastel-txt)}
 .ico.c{background:var(--teja-pastel);color:var(--teja-txt)}
 .mini{background:var(--turq-pastel);color:var(--turq-pastel-txt);border-color:transparent}
+.btn-verde{background:var(--turq-pastel);color:var(--turq-pastel-txt);border:0}
 .btn-sec{background:var(--teja-pastel);color:var(--teja-txt);border:0}
 .escuela{background:var(--turq-pastel);border-color:transparent}
 .escuela .mini{background:var(--superficie)}
@@ -371,21 +375,39 @@ Entrad cuando tengáis un rato.</p>
   <section id="v-materiales" hidden>
     <div class="cab"><div><h2>Mis materiales</h2></div></div>
     <div class="seg" role="tablist">
-      <button role="tab" data-seg="apoyos" aria-selected="true">Apoyos</button>
+      <button role="tab" data-seg="sesiones" aria-selected="true">Sesiones</button>
+      <button role="tab" data-seg="apoyos" aria-selected="false">Apoyos</button>
       <button role="tab" data-seg="informes" aria-selected="false">Informes</button>
-      <button role="tab" data-seg="sesiones" aria-selected="false">Sesiones</button>
+      <button role="tab" data-seg="videos" aria-selected="false">Vídeos</button>
     </div>
-    <div class="pila" data-panel="apoyos">
+    <div class="pila" data-panel="apoyos" hidden>
       <div class="seccion-tit" style="margin-top:0">Lo que te ha preparado Laura</div>
       <div class="pila" id="apoyos-laura"></div>
       <div class="seccion-tit">Los que has hecho tú</div>
-      <label class="btn btn-sec" for="f-subir" id="l-subir">+ Subir un apoyo mío</label>
+      <label class="btn btn-verde" for="f-subir">+ Subir un apoyo</label>
       <input type="file" id="f-subir" accept="image/*,application/pdf" hidden>
-      <div class="pila" id="apoyos-suyos"></div>
+      <div class="tarjeta" id="subida-apoyo" hidden></div>
+      <div class="pila" id="suyos-apoyo"></div>
     </div>
-    <div class="pila" data-panel="sesiones" hidden><div class="pila" id="sesiones"></div>
+    <div class="pila" data-panel="videos" hidden>
+      <p class="pie" style="text-align:left;margin:0">¿Has grabado a tu hijo y quieres que Laura lo vea? Súbelo aquí. Solo lo ve Laura.</p>
+      <label class="btn btn-verde" for="f-video">+ Subir un vídeo</label>
+      <input type="file" id="f-video" accept="video/*" hidden>
+      <div class="tarjeta" id="subida-video" hidden></div>
+      <div class="pila" id="suyos-video"></div>
+    </div>
+    <div class="pila" data-panel="sesiones"><div class="pila" id="sesiones"></div>
       <p class="pie" style="text-align:left">Las grupales están en la pestaña Escuela.</p></div>
-    <div class="pila" data-panel="informes" hidden id="informes"></div>
+    <div class="pila" data-panel="informes" hidden>
+      <div class="seccion-tit" style="margin-top:0">Los de Laura</div>
+      <div class="pila" id="informes"></div>
+      <div class="seccion-tit">Los que has subido tú</div>
+      <p class="pie" style="text-align:left;margin:0">Del cole, del pediatra, del neurólogo… Súbelos para que Laura los tenga.</p>
+      <label class="btn btn-verde" for="f-informe">+ Subir un informe</label>
+      <input type="file" id="f-informe" accept="image/*,application/pdf" hidden>
+      <div class="tarjeta" id="subida-informe" hidden></div>
+      <div class="pila" id="suyos-informe"></div>
+    </div>
   </section>
 </div>
 
@@ -422,7 +444,7 @@ function guardarLlave(v){ try{ v ? localStorage.setItem(CLAVE, v) : localStorage
 function leerLlave(){ try{ return localStorage.getItem(CLAVE); }catch(e){ return null; } }
 
 // Las lecturas se reintentan solas si Google tarda o falla un momento (las escrituras no, para no duplicar).
-const LECTURAS = ['cargar','verRegistro','abrir','descargar','entrar','entrarLaura','pendientes','borradores','dudasLaura'];
+const LECTURAS = ['cargar','verRegistro','abrir','descargar','entrar','entrarLaura','pendientes','borradores','dudasLaura','empezarVideo','videoSubido'];
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 async function srv(fn, ...args){
   const intentos = LECTURAS.includes(fn) ? 3 : 1;
@@ -545,9 +567,11 @@ function pintar(){
   const m = d.materiales;
   calcularNovedades(m);
   $('apoyos-laura').replaceChildren(...(m.laura.length ? m.laura.map(apoyoLaura) : [el('p', {class:'vacio'}, 'Todavía no hay apoyos.')]));
-  $('apoyos-suyos').replaceChildren(...m.suyos.map(a => el('div', {class:'tarjeta'},
+  const tarjetaSuya = (a) => el('div', {class:'tarjeta'},
     archivoFila(a, 'FOTO'),
-    el('p', {class:'linea'}, ...(a.respuesta ? [el('strong', {}, 'Laura: '), a.respuesta, NOVEDADES.has('s:' + a.id + ':' + a.respuesta.length) ? el('span', {class:'nuevo'}, 'Nuevo') : null] : [a.pendiente === false ? 'Lo has hecho tú.' : 'Lo has subido tú. Laura lo revisará y te dirá algo.'])))));
+    a.nota ? el('p', {class:'cita'}, '«' + a.nota + '»') : null,
+    el('p', {class:'linea'}, ...(a.respuesta ? [el('strong', {}, 'Laura: '), a.respuesta, NOVEDADES.has('s:' + a.id + ':' + a.respuesta.length) ? el('span', {class:'nuevo'}, 'Nuevo') : null] : [a.pendiente === false ? 'Lo has hecho tú.' : 'Lo has subido tú. Laura lo revisará y te dirá algo.'])));
+  ['apoyo', 'informe', 'video'].forEach(c => $('suyos-' + c).replaceChildren(...m.suyos.filter(a => (a.clase || 'apoyo') === c).map(tarjetaSuya)));
   $('sesiones').replaceChildren(...(m.sesiones.length ? m.sesiones.map(g => el('div', {class:'tarjeta'},
     el('div', {class:'fila'}, el('div', {class:'ico'}, 'SES'), el('div', {class:'txt'}, el('h4', {}, g.titulo, NOVEDADES.has('v:' + (g.video || g.resumen)) ? el('span', {class:'nuevo'}, 'Nuevo') : null), el('p', {}, g.fecha || ''))),
     el('div', {class:'dos'},
@@ -605,7 +629,7 @@ function marcarVistos(){
 
 function archivoFila(a, ico){
   const fila = el('button', {class:'fila', type:'button', style:'width:100%;background:none;border:0;padding:0;text-align:left;color:inherit', onclick: () => abrir(a.id, a.nombre, a.tipo)},
-    el('div', {class:'ico c'}, a.tipo || ico),
+    el('div', {class:'ico c' + ((a.tipo || ico).length > 4 ? ' largo' : '')}, a.tipo || ico),
     el('div', {class:'txt'}, el('h4', {}, a.nombre, a.nuevo ? el('span', {class:'nuevo'}, 'Nuevo') : null), el('p', {}, fecha(a.fecha))),
     el('span', {}, '›'));
   // PDF y fotos llevan además su botón para guardarlos en el móvil.
@@ -836,28 +860,99 @@ $('f-reg').onsubmit = async (e) => {
   $('b-guardar').disabled = false;
 };
 
-// ── Subir apoyo ──
-$('f-subir').onchange = async (e) => {
-  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (!navigator.onLine){ alert('Para subir un apoyo necesitas conexión. Prueba cuando tengas cobertura.'); return; }
-  const l = $('l-subir'); l.textContent = 'Subiendo…';
-  try {
-    let mime = f.type, b64;
-    if (/^image\//.test(mime)){ b64 = await reducir(f); mime = 'image/jpeg'; }
-    else { if (f.size > 15e6) throw new Error('grande'); b64 = await aBase64(f); }
-    const nombre = f.name.replace(/\.[^.]+$/, '') + (mime === 'image/jpeg' ? '.jpg' : '.pdf');
-    await srv('subirApoyo', TOKEN, LLAVE, nombre, mime, b64);
-    DATOS.materiales.suyos.unshift({ id: '', nombre: nombre.replace(/\.[^.]+$/, ''), fecha: Date.now(), tipo: mime === 'image/jpeg' ? 'FOTO' : 'PDF', respuesta: '' });
-    pintar(); document.querySelector('[data-seg="apoyos"]').click();
-  } catch(err){ if (!sinAcceso(err)) alert(err.message === 'grande' ? 'El archivo es demasiado grande.' : sinRed(err) ? 'Para subir un apoyo necesitas conexión. Prueba cuando tengas cobertura.' : 'No se ha podido subir. Prueba otra vez.'); }
-  l.textContent = '+ Subir un apoyo mío';
-};
+// ── La madre sube apoyos, informes y vídeos (cada uno en su pestaña de Materiales) ──
+let SUBIENDO = false;
+[['f-video', 'video'], ['f-informe', 'informe'], ['f-subir', 'apoyo']].forEach(([id, clase]) => $(id).onchange = (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || SUBIENDO) return;
+  prepararSubida(f, clase);
+});
+const VIDEO_MAX = 2 * 1024 * 1024 * 1024;
+function mb(n){ return n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB'; }
+function prepararSubida(f, clase){
+  const caja = $('subida-' + clase), esVideo = clase === 'video';
+  if (esVideo && f.type && !/^video\//.test(f.type)){ alert('Eso no es un vídeo. Elige un vídeo de tu galería.'); return; }
+  if (esVideo && f.size > VIDEO_MAX){ alert('El vídeo es demasiado largo (pasa de 2 GB). Recórtalo antes en el móvil o graba uno más corto.'); return; }
+  if (!esVideo && !/^image\//.test(f.type) && f.type !== 'application/pdf'){ alert('Solo se pueden subir fotos o PDF.'); return; }
+  const ta = el('textarea', {'aria-label':'Nota para Laura', placeholder: esVideo ? 'Ej.: Así se pone cuando apago la tele.' : clase === 'informe' ? 'Ej.: Es el informe del cole de este trimestre.' : 'Ej.: Lo he hecho para la rutina de la mañana.'});
+  const err = el('p', {class:'error', hidden:''});
+  const barra = el('div', {class:'barra', hidden:''}, el('i'));
+  const estado = el('p', {class:'pie', style:'text-align:left;margin-top:8px', hidden:''});
+  const env = el('button', {class:'btn btn-prim', type:'button', style:'margin-top:12px'}, 'Enviar a Laura');
+  const can = el('button', {class:'mini', type:'button', style:'margin-top:10px'}, 'Cancelar');
+  const cerrar = () => { caja.hidden = true; caja.replaceChildren(); };
+  can.onclick = cerrar;
+  env.onclick = async () => {
+    if (!navigator.onLine){ err.textContent = 'Necesitas conexión para enviarlo. Prueba cuando tengas cobertura.'; err.hidden = false; return; }
+    err.hidden = true; env.disabled = true; can.hidden = true; ta.disabled = true; SUBIENDO = true;
+    barra.hidden = !esVideo; estado.hidden = false;
+    estado.textContent = esVideo ? 'Subiendo… 0 %. No cierres la app ni bloquees el móvil hasta que termine.' : 'Subiendo…';
+    const pantalla = await mantenerPantalla();
+    try {
+      const r = esVideo
+        ? await subirVideo(f, ta.value.trim(), (p) => { barra.firstChild.style.width = p + '%'; estado.textContent = 'Subiendo… ' + p + ' %. No cierres la app ni bloquees el móvil hasta que termine.'; })
+        : await subirArchivo(f, clase, ta.value.trim());
+      DATOS.materiales.suyos.unshift(r); pintar();
+      caja.replaceChildren(el('div', {class:'fila'}, el('div', {class:'circ', style:'width:36px;height:36px;font-size:18px;margin:0'}, '✓'),
+        el('div', {class:'txt'}, el('h4', {}, 'Enviado a Laura'), el('p', {}, 'Lo verá y te dirá algo aquí mismo.'))));
+      setTimeout(cerrar, 6000);
+    } catch(e){
+      if (sinAcceso(e)) return;
+      const m = e.message;
+      err.textContent = m === 'grande' ? 'El archivo es demasiado grande.' : m === 'tipo' ? 'Ese archivo no se puede abrir. Prueba con otro.'
+        : sinRed(e) || m === 'LENTO' ? 'Se ha cortado la conexión. Prueba otra vez cuando tengas buena cobertura (mejor con wifi).' : 'No se ha podido enviar. Prueba otra vez.';
+      err.hidden = false; env.disabled = false; can.hidden = false; ta.disabled = false; estado.hidden = true; barra.hidden = true;
+    } finally { SUBIENDO = false; if (pantalla) pantalla.release().catch(() => {}); }
+  };
+  caja.replaceChildren(
+    el('div', {class:'fila'}, el('div', {class:'ico c' + (esVideo ? ' largo' : '')}, esVideo ? 'VÍDEO' : f.type === 'application/pdf' ? 'PDF' : 'FOTO'),
+      el('div', {class:'txt'}, el('h4', {}, esVideo ? 'Vídeo' : clase === 'informe' ? 'Informe' : 'Apoyo'), el('p', {}, f.name + ' · ' + mb(f.size)))),
+    el('label', {class:'mini-lbl'}, esVideo ? 'Cuéntale a Laura qué pasa en el vídeo (si quieres)' : 'Cuéntale a Laura qué es (si quieres)'), ta,
+    esVideo && f.size > 100e6 ? el('p', {class:'pie', style:'text-align:left;margin-top:8px'}, 'Es un vídeo grande: mejor súbelo con wifi.') : null,
+    barra, estado, err, env, can);
+  caja.hidden = false; caja.scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function mantenerPantalla(){ try { return await navigator.wakeLock.request('screen'); } catch(e){ return null; } }
+async function subirArchivo(f, clase, nota){
+  let mime = f.type, b64;
+  if (/^image\//.test(mime)){ b64 = await reducir(f, clase === 'informe' ? 2400 : 1600); mime = 'image/jpeg'; }
+  else { if (f.size > 15e6) throw new Error('grande'); b64 = await aBase64(f); }
+  const nombre = f.name.replace(/\.[^.]+$/, '') + (mime === 'image/jpeg' ? '.jpg' : '.pdf');
+  const r = await srv('subirApoyo', TOKEN, LLAVE, nombre, mime, b64, clase, nota);
+  return { id: (r && r.id) || '', nombre: nombre.replace(/\.[^.]+$/, ''), fecha: Date.now(), tipo: mime === 'image/jpeg' ? 'FOTO' : 'PDF', clase, nota, respuesta: '', pendiente: true };
+}
+// El vídeo va directo del móvil a Drive, en trozos de 8 MB: si se corta la red, sigue por donde iba.
+async function subirVideo(f, nota, avance){
+  const total = f.size, TROZO = 8 * 1024 * 1024;
+  const s = await srv('empezarVideo', TOKEN, LLAVE, f.name, /^video\//.test(f.type) ? f.type : 'video/mp4', total);
+  const porDonde = (r) => { const g = r.headers.get('Range'); return g ? Number(g.split('-')[1]) + 1 : null; };
+  let ini = 0, fallos = 0, hecho = null;
+  while (!hecho){
+    const fin = Math.min(ini + TROZO, total);
+    let r = null;
+    try { r = await fetch(s.url, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + ini + '-' + (fin - 1) + '/' + total }, body: f.slice(ini, fin) }); } catch(e){}
+    if (r && r.ok){ hecho = await r.json(); break; }
+    if (r && r.status === 308){ const g = porDonde(r); ini = g === null ? fin : g; fallos = 0; avance(Math.min(99, Math.round(ini / total * 100))); continue; }
+    if (r && r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) throw new Error('ERROR');
+    // Corte de red o Google ocupado: esperar un poco y preguntar por dónde va.
+    if (++fallos > 8) throw new Error(navigator.onLine ? 'LENTO' : 'SIN_RED');
+    await espera(Math.min(30000, 2000 * fallos));
+    try {
+      const q = await fetch(s.url, { method: 'PUT', headers: { 'Content-Range': 'bytes */' + total } });
+      if (q.ok){ hecho = await q.json(); break; }
+      if (q.status === 308){ const g = porDonde(q); ini = g === null ? 0 : g; }
+    } catch(e){}
+  }
+  avance(100);
+  try { await srv('videoSubido', TOKEN, LLAVE, hecho.id, nota); }
+  catch(e){ if (e.message === 'tipo' || e.message === 'SIN_ACCESO') throw e; encolar('videoSubido', [hecho.id, nota]); }
+  return { id: hecho.id, nombre: String(hecho.name || 'Vídeo').replace(/\.[^.]+$/, ''), fecha: Date.now(), tipo: 'VÍDEO', clase: 'video', nota, respuesta: '', pendiente: true };
+}
 function aBase64(f){ return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); }); }
-function reducir(f){
+function reducir(f, max){
   return new Promise((ok, ko) => {
     const img = new Image(); img.onerror = ko;
     img.onload = () => {
-      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const k = Math.min(1, (max || 1600) / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]); URL.revokeObjectURL(img.src);
@@ -962,11 +1057,11 @@ function tarjetaRevision(p){
   const env = el('button', {class:'btn btn-prim', type:'button'}, 'Enviar a ' + p.madre);
   const err = el('p', {class:'error', hidden:''});
   const tarjeta = el('div', {class:'tarjeta rev'},
-    el('div', {class:'fila'}, el('div', {class: 'ico' + (p.tipo === 'Cambio' ? ' c' : '')}, p.tipo === 'Cambio' ? 'PICTO' : (p.esPdf ? 'PDF' : 'FOTO')),
-      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, p.tipo === 'Cambio' ? 'Pide un cambio en: ' : 'Apoyo nuevo: ', el('strong', {}, p.apoyo)))),
+    el('div', {class:'fila'}, el('div', {class: 'ico' + (p.tipo === 'Cambio' ? ' c' : '') + (p.esVideo ? ' largo' : '')}, p.tipo === 'Cambio' ? 'PICTO' : p.esVideo ? 'VÍDEO' : p.esPdf ? 'PDF' : 'FOTO'),
+      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, p.tipo === 'Cambio' ? 'Pide un cambio en: ' : p.tipo + ': ', el('strong', {}, p.apoyo)))),
     el('p', {class: 'plazo' + (urge ? ' urge' : '')}, 'Llegó ' + hace(p.llego) + ' · responder antes de ' + horaLimite(p.limite)),
     p.img ? el('img', {src:p.img, alt:p.apoyo}) : null,
-    p.esPdf ? el('button', {class:'mini', type:'button', style:'margin-top:10px', onclick: () => abrirLaura(p.archivo)}, 'Ver el PDF') : null,
+    p.esPdf || p.esVideo ? el('button', {class:'mini', type:'button', style:'margin-top:10px', onclick: () => abrirLaura(p.archivo)}, p.esVideo ? 'Ver el vídeo' : 'Ver el PDF') : null,
     p.texto ? el('p', {class:'cita'}, '«' + p.texto + '»') : null,
     el('label', {class:'mini-lbl'}, 'Tu comentario'), ta, err, env);
   env.onclick = async () => {
@@ -978,7 +1073,7 @@ function tarjetaRevision(p){
       const wa = 'https://wa.me/' + (p.telefono ? (p.telefono.length === 9 ? '34' + p.telefono : p.telefono) : '') + '?text=' + encodeURIComponent(aviso);
       tarjeta.replaceChildren(
         el('div', {class:'fila'}, el('div', {class:'circ', style:'width:36px;height:36px;font-size:18px;margin:0'}, '✓'),
-          el('div', {class:'txt'}, el('h4', {}, 'Enviado a ' + p.madre), el('p', {}, 'Ya lo ve en su app, debajo del apoyo.'))),
+          el('div', {class:'txt'}, el('h4', {}, 'Enviado a ' + p.madre), el('p', {}, p.tipo === 'Cambio' ? 'Ya lo ve en su app, debajo del apoyo.' : 'Ya lo ve en su app, debajo de lo que subió.'))),
         el('a', {class:'btn wa', href:wa, target:'_blank', rel:'noopener', style:'margin-top:12px;text-decoration:none'}, 'Avisar a ' + p.madre + ' por WhatsApp'));
       const n = Number($('n-pend').textContent) - 1; $('n-pend').textContent = Math.max(n, 0);
       if (n <= 0) $('todo-hecho').hidden = false;
