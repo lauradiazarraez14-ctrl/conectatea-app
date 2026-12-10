@@ -898,6 +898,7 @@ function prepararSubida(f, clase){
     } catch(e){
       if (sinAcceso(e)) return;
       const m = e.message;
+      if (esVideo) srv('falloSubida', TOKEN, LLAVE, PASO + ' · ' + m + ' · ' + navigator.userAgent.slice(0, 160)).catch(() => {});
       err.textContent = m === 'grande' ? 'El archivo es demasiado grande.' : m === 'tipo' ? 'Ese archivo no se puede abrir. Prueba con otro.'
         : sinRed(e) || m === 'LENTO' ? 'Se ha cortado la conexión. Prueba otra vez cuando tengas buena cobertura (mejor con wifi).' : 'No se ha podido enviar. Prueba otra vez.';
       err.hidden = false; env.disabled = false; can.hidden = false; ta.disabled = false; estado.hidden = true; barra.hidden = true;
@@ -921,18 +922,22 @@ async function subirArchivo(f, clase, nota){
   return { id: (r && r.id) || '', nombre: nombre.replace(/\.[^.]+$/, ''), fecha: Date.now(), tipo: mime === 'image/jpeg' ? 'FOTO' : 'PDF', clase, nota, respuesta: '', pendiente: true };
 }
 // El vídeo va directo del móvil a Drive, en trozos de 8 MB: si se corta la red, sigue por donde iba.
+let PASO = '';
 async function subirVideo(f, nota, avance){
   const total = f.size, TROZO = 8 * 1024 * 1024;
+  PASO = 'empezar ' + (f.type || '?') + ' ' + Math.round(total / 1e6) + 'MB';
   const s = await srv('empezarVideo', TOKEN, LLAVE, f.name, /^video\//.test(f.type) ? f.type : 'video/mp4', total);
   const porDonde = (r) => { const g = r.headers.get('Range'); return g ? Number(g.split('-')[1]) + 1 : null; };
   let ini = 0, fallos = 0, hecho = null;
   while (!hecho){
     const fin = Math.min(ini + TROZO, total);
     let r = null;
-    try { r = await fetch(s.url, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + ini + '-' + (fin - 1) + '/' + total }, body: f.slice(ini, fin) }); } catch(e){}
+    PASO = 'trozo ' + ini + '/' + total;
+    try { r = await fetch(s.url, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + ini + '-' + (fin - 1) + '/' + total }, body: f.slice(ini, fin) }); } catch(e){ PASO += ' red:' + (e && e.message); }
+    if (r) PASO += ' http ' + r.status;
     if (r && r.ok){ hecho = await r.json(); break; }
     if (r && r.status === 308){ const g = porDonde(r); ini = g === null ? fin : g; fallos = 0; avance(Math.min(99, Math.round(ini / total * 100))); continue; }
-    if (r && r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) throw new Error('ERROR');
+    if (r && r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429){ PASO += ' ' + (await r.text().catch(() => '')).slice(0, 150); throw new Error('ERROR'); }
     // Corte de red o Google ocupado: esperar un poco y preguntar por dónde va.
     if (++fallos > 8) throw new Error(navigator.onLine ? 'LENTO' : 'SIN_RED');
     await espera(Math.min(30000, 2000 * fallos));
@@ -942,7 +947,7 @@ async function subirVideo(f, nota, avance){
       if (q.status === 308){ const g = porDonde(q); ini = g === null ? 0 : g; }
     } catch(e){}
   }
-  avance(100);
+  avance(100); PASO = 'avisar';
   try { await srv('videoSubido', TOKEN, LLAVE, hecho.id, nota); }
   catch(e){ if (e.message === 'tipo' || e.message === 'SIN_ACCESO') throw e; encolar('videoSubido', [hecho.id, nota]); }
   return { id: hecho.id, nombre: String(hecho.name || 'Vídeo').replace(/\.[^.]+$/, ''), fecha: Date.now(), tipo: 'VÍDEO', clase: 'video', nota, respuesta: '', pendiente: true };
