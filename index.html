@@ -127,6 +127,13 @@ textarea{min-height:84px}
 .rev .plazo.urge{color:#B4532F}
 .rev img{width:100%;border-radius:6px;margin-top:10px;background:var(--fondo)}
 .cita{margin:10px 0 0;font-size:14px;font-style:italic;background:var(--coral-suave);padding:10px 12px;border-radius:4px}
+.van .fila{align-items:flex-start}
+.van .ini{width:40px;height:40px;border-radius:50%;background:var(--turq-pastel);color:var(--turq-pastel-txt);display:grid;place-items:center;font-weight:800;flex:none}
+.estado{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.estado.ok{background:var(--turq-pastel);color:var(--turq-pastel-txt)}
+.estado.emp{background:var(--teja-pastel);color:var(--teja-txt)}
+.estado.nueva{background:var(--menta-suave);color:var(--verde)}
+.van .acciones{margin-top:10px}
 .mini-lbl{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--apoyo)}
 .rev .btn{margin-top:10px}
 .wa{background:#25D366;color:#073B1D}
@@ -289,6 +296,8 @@ Un abrazo y buen fin de semana ❤️</p>
       <div class="seccion-tit">Dudas para la grupal · <span id="n-dudas">0</span></div>
       <div class="pila" id="dudas-laura"></div>
     </div>
+    <div class="seccion-tit">Cómo va cada familia<span id="van-resumen"></span></div>
+    <div class="pila" id="van"><p class="vacio">Mirando los registros de cada familia…</p></div>
     <div class="seccion-tit">Apoyos por revisar · <span id="n-pend">0</span></div>
     <div class="pila" id="pendientes"></div>
     <div class="tarjeta ok" id="todo-hecho" hidden>
@@ -446,7 +455,7 @@ function guardarLlave(v){ try{ v ? localStorage.setItem(CLAVE, v) : localStorage
 function leerLlave(){ try{ return localStorage.getItem(CLAVE); }catch(e){ return null; } }
 
 // Las lecturas se reintentan solas si Google tarda o falla un momento (las escrituras no, para no duplicar).
-const LECTURAS = ['cargar','verRegistro','abrir','descargar','entrar','entrarLaura','pendientes','borradores','dudasLaura','empezarVideo','videoSubido'];
+const LECTURAS = ['cargar','verRegistro','abrir','descargar','entrar','entrarLaura','pendientes','borradores','dudasLaura','comoVan','empezarVideo','videoSubido'];
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 async function srv(fn, ...args){
   const intentos = LECTURAS.includes(fn) ? 3 : 1;
@@ -1001,7 +1010,7 @@ const horaLimite = (ms) => {
   const dia = d.toDateString() === hoy.toDateString() ? 'hoy' : d.toDateString() === man.toDateString() ? 'mañana' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' });
   return dia + ' a las ' + h;
 };
-const hace = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? 'hace ' + Math.max(m, 1) + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' días'; };
+const hace = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? 'hace ' + Math.max(m, 1) + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : Math.round(m / 1440) === 1 ? 'hace 1 día' : 'hace ' + Math.round(m / 1440) + ' días'; };
 
 async function cargarLaura(){
   $('v-cargando').hidden = false;
@@ -1009,6 +1018,49 @@ async function cargarLaura(){
   try { let b; [lista, b, DUDAS_L] = await Promise.all([srv('pendientes', LAURA, LLAVE), srv('borradores', LAURA, LLAVE), srv('dudasLaura', LAURA, LLAVE)]); BORR = b.lista; FALTA_AVISO = b.faltaAviso; }
   catch(e){ if (!sinAcceso(e)) $('v-cargando').textContent = sinRed(e) ? 'Sin conexión. Abre tu pantalla cuando tengas cobertura.' : 'No se ha podido cargar. Cierra y vuelve a abrir.'; return; }
   pintarLaura(lista); pintarPautas(); pintarDudasLaura(); mostrar('laura');
+  cargarComoVan(REFRESCAR_VAN); REFRESCAR_VAN = false;
+}
+
+// «Cómo va cada familia»: registros de los últimos 7 días y empujoncito por WhatsApp
+let REFRESCAR_VAN = false;
+async function cargarComoVan(refrescar){
+  try { pintarComoVan((await srv('comoVan', LAURA, LLAVE, !!refrescar)).familias); }
+  catch(e){ if (!sinAcceso(e)) $('van').replaceChildren(el('p', {class:'vacio'}, sinRed(e) ? 'Sin conexión.' : 'No se ha podido mirar cómo van. Pulsa Actualizar.')); }
+}
+function pintarComoVan(fams){
+  const n = fams.filter(f => f.estado === 'empujon').length;
+  $('van-resumen').textContent = n ? ' · ' + n + (n === 1 ? ' necesita' : ' necesitan') + ' un empujoncito' : '';
+  $('van').replaceChildren(...(fams.length ? fams.map(tarjetaVan) : [el('p', {class:'vacio'}, 'Todavía no hay familias en la app.')]));
+}
+function textoEmpujon(f){
+  const con = f.nino ? ' con ' + f.nino : '';
+  return f.ultimoRegistro
+    ? 'Hola ' + f.madre + ', ¿qué tal va la semana' + con + '?\n\nHace unos días que no veo registros en tu espacio ConectaTEA. Aunque sea uno cortito, de un momento difícil o de un pequeño avance, me ayuda muchísimo a entender qué le está pasando y a darte pautas que de verdad os sirvan.\n\nRecuerda: sin prisa pero sin pausa ❤️'
+    : 'Hola ' + f.madre + ', ¿qué tal va la semana' + con + '?\n\nTodavía no tengo ningún registro tuyo en tu espacio ConectaTEA. Aunque sea uno cortito, de un momento difícil o de un pequeño avance, me ayuda muchísimo a entender qué le está pasando y a darte pautas que de verdad os sirvan.\n\nRecuerda: sin prisa pero sin pausa ❤️';
+}
+function tarjetaVan(f){
+  const quien = f.madre + (f.nino ? ' · ' + f.nino : '');
+  const reg = f.ultimoRegistro ? 'Último registro ' + hace(f.ultimoRegistro) : 'Sin registros en la app';
+  const sem = f.registrosSemana ? ' · ' + f.registrosSemana + ' esta semana' : '';
+  const act = f.ultimaActividad && f.ultimaActividad !== f.ultimoRegistro ? el('p', {}, 'Última vez en la app ' + hace(f.ultimaActividad)) : null;
+  const est = f.estado === 'aldia' ? el('span', {class:'estado ok'}, 'Al día') : f.estado === 'empieza' ? el('span', {class:'estado nueva'}, 'Acaba de empezar') : el('span', {class:'estado emp'}, 'Empujoncito');
+  const t = el('div', {class:'tarjeta van'},
+    el('div', {class:'fila'}, el('div', {class:'ini'}, (f.nino || f.madre).charAt(0).toUpperCase()),
+      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, reg + sem), act), est));
+  if (f.estado !== 'empujon') return t;
+  const acc = el('div', {class:'acciones'});
+  const abrir = el('button', {class:'mini', type:'button'}, 'Mandar un empujoncito');
+  abrir.onclick = () => {
+    const ta = el('textarea', {'aria-label':'Mensaje para ' + f.madre}); ta.value = textoEmpujon(f); ta.style.minHeight = '230px';
+    const tel = f.telefono ? (f.telefono.length === 9 ? '34' + f.telefono : f.telefono) : '';
+    const wa = el('a', {class:'btn wa', target:'_blank', rel:'noopener', style:'margin-top:10px;text-decoration:none'}, 'Abrir WhatsApp con el mensaje');
+    const poner = () => wa.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(ta.value);
+    ta.oninput = poner; poner();
+    acc.replaceChildren(...[el('label', {class:'mini-lbl'}, 'Revisa el mensaje y cambia lo que quieras'), ta,
+      tel ? null : el('p', {class:'pie', style:'text-align:left;margin-top:8px'}, 'No tengo su teléfono: WhatsApp te pedirá elegir a quién mandarlo.'), wa].filter(Boolean));
+  };
+  acc.append(abrir); t.append(acc);
+  return t;
 }
 
 let DUDAS_L = [];
@@ -1094,7 +1146,7 @@ async function abrirLaura(id){
   try { const r = await srv('verArchivoLaura', LAURA, LLAVE, id); if (w) w.location = r.url; else location.href = r.url; }
   catch(e){ if (w) w.close(); if (!sinAcceso(e)) alert('No se ha podido abrir.'); }
 }
-$('b-recargar').onclick = cargarLaura;
+$('b-recargar').onclick = () => { REFRESCAR_VAN = true; $('van').replaceChildren(el('p', {class:'vacio'}, 'Mirando los registros de cada familia…')); cargarLaura(); };
 $('b-avisar').onclick = async () => {
   const b = $('b-avisar'); b.disabled = true; $('aviso-err').hidden = true;
   try {
