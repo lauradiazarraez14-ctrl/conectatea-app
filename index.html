@@ -275,6 +275,11 @@ nav.tabs button b{width:52px!important}
   <!-- PANTALLA DE LAURA -->
   <section id="v-laura" hidden>
     <div class="cab"><div><small>Tu pantalla</small><h2>Hola, Laura</h2></div><div class="avatar">L</div></div>
+    <div class="seg" role="tablist" style="grid-template-columns:repeat(2,1fr)">
+      <button role="tab" type="button" data-lseg="piden" aria-selected="true">Lo que piden<span id="t-piden"></span></button>
+      <button role="tab" type="button" data-lseg="seguimiento" aria-selected="false">Seguimiento<span id="t-seg"></span></button>
+    </div>
+    <div data-lpanel="piden">
     <div id="pautas-bloque" hidden>
       <div class="seccion-tit" style="margin-top:4px">Pautas de esta semana · <span id="n-pautas">0</span></div>
       <div class="pila" id="pautas"></div>
@@ -296,13 +301,16 @@ Un abrazo y buen fin de semana ❤️</p>
       <div class="seccion-tit">Dudas para la grupal · <span id="n-dudas">0</span></div>
       <div class="pila" id="dudas-laura"></div>
     </div>
-    <div class="seccion-tit">Cómo va cada familia<span id="van-resumen"></span></div>
-    <div class="pila" id="van"><p class="vacio">Mirando los registros de cada familia…</p></div>
     <div class="seccion-tit">Apoyos por revisar · <span id="n-pend">0</span></div>
     <div class="pila" id="pendientes"></div>
     <div class="tarjeta ok" id="todo-hecho" hidden>
       <div class="circ">✓</div><h3>Todo revisado</h3>
       <p>No tienes nada pendiente. Te avisaremos por Telegram cuando llegue algo nuevo.</p>
+    </div>
+    </div>
+    <div data-lpanel="seguimiento" hidden>
+      <div class="seccion-tit" style="margin-top:4px">Cómo va cada familia<span id="van-resumen"></span></div>
+      <div class="pila" id="van"><p class="vacio">Mirando los registros de cada familia…</p></div>
     </div>
     <button class="btn btn-sec" type="button" id="b-recargar" style="margin-top:16px">Actualizar</button>
   </section>
@@ -1030,6 +1038,7 @@ async function cargarComoVan(refrescar){
 function pintarComoVan(fams){
   const n = fams.filter(f => f.estado === 'empujon').length;
   $('van-resumen').textContent = n ? ' · ' + n + (n === 1 ? ' necesita' : ' necesitan') + ' un empujoncito' : '';
+  cuentaTab('t-seg', n);
   $('van').replaceChildren(...(fams.length ? fams.map(tarjetaVan) : [el('p', {class:'vacio'}, 'Todavía no hay familias en la app.')]));
 }
 function textoEmpujon(f){
@@ -1105,6 +1114,7 @@ function tarjetaPauta(p){
 
 function pintarLaura(lista){
   $('n-pend').textContent = lista.length;
+  cuentaTab('t-piden', lista.length + BORR.length + DUDAS_L.reduce((a, g) => a + g.dudas.length, 0));
   $('todo-hecho').hidden = lista.length > 0;
   $('pendientes').replaceChildren(...lista.map(tarjetaRevision));
 }
@@ -1146,6 +1156,12 @@ async function abrirLaura(id){
   try { const r = await srv('verArchivoLaura', LAURA, LLAVE, id); if (w) w.location = r.url; else location.href = r.url; }
   catch(e){ if (w) w.close(); if (!sinAcceso(e)) alert('No se ha podido abrir.'); }
 }
+document.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-lseg]').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+  document.querySelectorAll('[data-lpanel]').forEach(p => p.hidden = p.dataset.lpanel !== b.dataset.lseg);
+  window.scrollTo(0, 0);
+});
+function cuentaTab(id, n){ $(id).textContent = n ? ' · ' + n : ''; }
 $('b-recargar').onclick = () => { REFRESCAR_VAN = true; $('van').replaceChildren(el('p', {class:'vacio'}, 'Mirando los registros de cada familia…')); cargarLaura(); };
 $('b-avisar').onclick = async () => {
   const b = $('b-avisar'); b.disabled = true; $('aviso-err').hidden = true;
