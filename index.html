@@ -79,8 +79,8 @@ button{cursor:pointer}
 .tareas li{position:relative;padding-left:22px;font-weight:500}
 .tareas li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
 .vacio{color:var(--tenue);font-size:14px;margin:0}
-.barra{height:10px;background:var(--borde);border-radius:999px;overflow:hidden;margin-top:14px}
-.barra i{display:block;height:100%;width:0;background:var(--marca);transition:width .3s}
+.progreso{height:10px;background:var(--borde);border-radius:999px;overflow:hidden;margin-top:14px}
+.progreso i{display:block;height:100%;width:0;background:var(--marca);transition:width .3s}
 .seccion-tit{font-size:13px;font-weight:700;color:var(--apoyo);text-transform:uppercase;letter-spacing:.8px;margin:22px 0 8px}
 .fila{display:flex;align-items:center;gap:12px}
 .fila .txt{flex:1;min-width:0}
@@ -894,7 +894,7 @@ function prepararSubida(f, clase){
   if (!esVideo && !/^image\//.test(f.type) && f.type !== 'application/pdf'){ alert('Solo se pueden subir fotos o PDF.'); return; }
   const ta = el('textarea', {'aria-label':'Nota para Laura', placeholder: esVideo ? 'Ej.: Así se pone cuando apago la tele.' : clase === 'informe' ? 'Ej.: Es el informe del cole de este trimestre.' : 'Ej.: Lo he hecho para la rutina de la mañana.'});
   const err = el('p', {class:'error', hidden:''});
-  const barra = el('div', {class:'barra', hidden:''}, el('i'));
+  const barra = el('div', {class:'progreso', hidden:''}, el('i'));
   const estado = el('p', {class:'pie', style:'text-align:left;margin-top:8px', hidden:''});
   const env = el('button', {class:'btn btn-prim', type:'button', style:'margin-top:12px'}, 'Enviar a Laura');
   const can = el('button', {class:'mini', type:'button', style:'margin-top:10px'}, 'Cancelar');
@@ -1049,13 +1049,13 @@ function textoEmpujon(f){
 }
 function tarjetaVan(f){
   const quien = f.madre + (f.nino ? ' · ' + f.nino : '');
-  const reg = f.ultimoRegistro ? 'Último registro ' + hace(f.ultimoRegistro) : 'Sin registros en la app';
-  const sem = f.registrosSemana ? ' · ' + f.registrosSemana + ' esta semana' : '';
-  const act = f.ultimaActividad && f.ultimaActividad !== f.ultimoRegistro ? el('p', {}, 'Última vez en la app ' + hace(f.ultimaActividad)) : null;
+  const reg = f.ultimoRegistro ? 'Escribió su último registro ' + hace(f.ultimoRegistro) : 'Todavía no ha escrito ningún registro en la app';
+  const sem = f.ultimoRegistro ? el('p', {}, f.registrosSemana ? 'En los últimos 7 días ha escrito ' + f.registrosSemana + (f.registrosSemana === 1 ? ' registro' : ' registros') : 'En los últimos 7 días no ha escrito ninguno') : null;
+  const act = f.ultimaActividad && f.ultimaActividad !== f.ultimoRegistro ? el('p', {}, 'Su último apoyo, vídeo o duda: ' + hace(f.ultimaActividad)) : null;
   const est = f.estado === 'aldia' ? el('span', {class:'estado ok'}, 'Al día') : f.estado === 'empieza' ? el('span', {class:'estado nueva'}, 'Acaba de empezar') : el('span', {class:'estado emp'}, 'Empujoncito');
   const t = el('div', {class:'tarjeta van'},
     el('div', {class:'fila'}, el('div', {class:'ini'}, (f.nino || f.madre).charAt(0).toUpperCase()),
-      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, reg + sem), act), est));
+      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, reg), sem, act), est));
   if (f.estado !== 'empujon') return t;
   const acc = el('div', {class:'acciones'});
   const abrir = el('button', {class:'mini', type:'button'}, 'Mandar un empujoncito');
