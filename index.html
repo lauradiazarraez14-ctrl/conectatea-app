@@ -1049,13 +1049,12 @@ function textoEmpujon(f){
 }
 function tarjetaVan(f){
   const quien = f.madre + (f.nino ? ' · ' + f.nino : '');
-  const reg = f.ultimoRegistro ? 'Escribió su último registro ' + hace(f.ultimoRegistro) : 'Todavía no ha escrito ningún registro en la app';
-  const sem = f.ultimoRegistro ? el('p', {}, f.registrosSemana ? 'En los últimos 7 días ha escrito ' + f.registrosSemana + (f.registrosSemana === 1 ? ' registro' : ' registros') : 'En los últimos 7 días no ha escrito ninguno') : null;
-  const act = f.ultimaActividad && f.ultimaActividad !== f.ultimoRegistro ? el('p', {}, 'Su último apoyo, vídeo o duda: ' + hace(f.ultimaActividad)) : null;
-  const est = f.estado === 'aldia' ? el('span', {class:'estado ok'}, 'Al día') : f.estado === 'empieza' ? el('span', {class:'estado nueva'}, 'Acaba de empezar') : el('span', {class:'estado emp'}, 'Empujoncito');
+  const n = f.desdeViernes || 0;
+  const reg = 'Lleva ' + n + (n === 1 ? ' registro' : ' registros') + ' desde el viernes';
+  const est = f.estado === 'aldia' ? el('span', {class:'estado ok'}, 'Al día') : f.estado === 'empieza' ? el('span', {class:'estado nueva'}, 'Acaba de empezar') : f.estado === 'espera' ? el('span', {class:'estado nueva'}, 'Semana empezando') : el('span', {class:'estado emp'}, 'Empujoncito');
   const t = el('div', {class:'tarjeta van'},
     el('div', {class:'fila'}, el('div', {class:'ini'}, (f.nino || f.madre).charAt(0).toUpperCase()),
-      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, reg), sem, act), est));
+      el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, reg)), est));
   if (f.estado !== 'empujon') return t;
   const acc = el('div', {class:'acciones'});
   const abrir = el('button', {class:'mini', type:'button'}, 'Mandar un empujoncito');
