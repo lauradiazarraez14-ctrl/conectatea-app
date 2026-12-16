@@ -1084,7 +1084,8 @@ function pintarDudasLaura(){
 let BORR = [], PUBLICADAS = 0, FALTA_AVISO = false;
 const ORIGENES = [['grupal','De la grupal del jueves'],['registro','Laura ha leído tu registro'],['sesion','De tu sesión con Laura']];
 function pintarPautas(){
-  const avisar = (PUBLICADAS || FALTA_AVISO) && !BORR.length;
+  // Solo el viernes y solo si se han publicado pautas «De la grupal del jueves»
+  const avisar = (PUBLICADAS || FALTA_AVISO) && !BORR.length && new Date().getDay() === 5;
   $('pautas-bloque').hidden = !BORR.length && !avisar;
   $('n-pautas').textContent = BORR.length;
   $('aviso-wa').hidden = !avisar;
@@ -1105,7 +1106,7 @@ function tarjetaPauta(p){
     btn.disabled = true; err.hidden = true;
     try {
       await srv('publicarPauta', LAURA, LLAVE, p.fila, sel.value, nota.value, tareas.value);
-      BORR = BORR.filter(x => x.fila !== p.fila); PUBLICADAS++; pintarPautas();
+      BORR = BORR.filter(x => x.fila !== p.fila); if (sel.value === 'grupal') PUBLICADAS++; pintarPautas();
     } catch(e){ if (!sinAcceso(e)){ btn.disabled = false; err.textContent = sinRed(e) ? 'Sin conexión. Publica cuando tengas cobertura.' : 'No se ha podido publicar. Prueba otra vez.'; err.hidden = false; } }
   };
   return t;
