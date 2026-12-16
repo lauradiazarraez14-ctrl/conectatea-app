@@ -238,6 +238,9 @@ nav.tabs button b{width:52px!important}
 .onb-subir{font:inherit;font-weight:700;font-size:16px;padding:18px;border:2px dashed var(--marca);border-radius:14px;background:var(--superficie);color:var(--marca);cursor:pointer}
 .onb-ok{color:var(--marca);font-weight:800}
 .onb-estado{font-size:12px;color:var(--tenue);text-align:center;margin-top:18px;min-height:16px}
+.onb-bienv{background:var(--turq-pastel);color:var(--texto);border-radius:18px;padding:18px 20px;font-size:16px;line-height:1.5}
+.onb-bienv p{margin:0 0 10px}.onb-bienv ul{margin:0 0 10px;padding-left:20px}.onb-bienv li{margin-bottom:6px}
+.onb-firma{font-weight:800;color:var(--marca);margin:0!important}
 </style>
 </head>
 <body>
@@ -1384,7 +1387,15 @@ function onbPintar(){
       el('div', {class:'onb-logo'}, el('img', {src:'logo-blanco.png', alt:'ConectaTEA'})),
       el('div', {class:'onb-pag'},
         el('h1', {class:'onb-hola'}, 'Hola, ' + DATOS.madre),
-        el('div', {class:'onb-video'}, 'Aquí irá el vídeo de bienvenida de Laura'),
+        el('div', {class:'onb-bienv'},
+          el('p', {}, 'Qué bien teneros aquí.'),
+          el('p', {}, 'Antes de nuestra primera sesión necesito conocer a ' + DATOS.nino + ' y cómo es vuestro día a día. Para eso os voy a hacer unas preguntas.'),
+          el('ul', {},
+            el('li', {}, 'Una pregunta cada vez, sin prisa.'),
+            el('li', {}, 'Se guarda solo: podéis parar y seguir otro día.'),
+            el('li', {}, 'Contádmelo con detalle y con ejemplos reales. Cuanto más me contéis, mejor podré ayudaros.')),
+          el('p', {}, 'No hay respuestas buenas ni malas. Aquí nadie os va a juzgar.'),
+          el('p', {class:'onb-firma'}, 'Laura')),
         el('button', {class:'btn btn-prim onb-sig', type:'button', onclick: () => onbIr('pasos')}, 'Empezar')));
     return;
   }
