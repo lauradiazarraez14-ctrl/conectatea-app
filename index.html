@@ -1250,17 +1250,17 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 const ONB_PARTES = [
   { t: 'Vosotros y ConectaTEA', fin: 'Ahora quiero conocer a vuestro hijo.', q: [
     { id: 'conocer', tipo: 'varios', t: '¿Cómo me conocisteis?', sub: 'Podéis marcar varias.', op: ['Instagram', 'YouTube', 'TikTok', 'Otra familia', 'Un profesional', 'Google', 'Otro'] },
-    { id: 'contenido', tipo: 'texto', t: '¿Qué contenido mío os llegó más?', sub: 'Un vídeo, un tema, algo que os hizo pensar «esto nos pasa a nosotros».', ph: 'Por ejemplo: un reel sobre las crisis al salir del cole. Era exactamente lo que nos pasaba cada tarde…' },
+    { id: 'contenido', tipo: 'texto', t: '¿Hubo alguna publicación o contenido mío que os llamara más la atención?', sub: 'Un vídeo, un tema, algo que os hizo pensar «esto nos pasa a nosotros».', ph: 'Por ejemplo: un reel sobre las crisis al salir del cole. Era exactamente lo que nos pasaba cada tarde…' },
     { id: 'tiempo', tipo: 'uno', t: '¿Cuánto tiempo llevabais siguiéndome antes de dar el paso?', op: ['Menos de un mes', 'De 1 a 6 meses', 'Más de 6 meses'] },
-    { id: 'buscar', tipo: 'varios', t: '¿Dónde soléis buscar información sobre autismo?', sub: 'Podéis marcar varias.', op: ['Instagram', 'YouTube', 'TikTok', 'Grupos de WhatsApp', 'Facebook', 'Podcasts', 'Google', 'Otro'] },
+    { id: 'buscar', tipo: 'varios', t: '¿Dónde soléis buscar información sobre autismo?', sub: 'Podéis marcar varias.', op: ['Instagram', 'Facebook', 'YouTube', 'TikTok', 'Grupos de WhatsApp', 'Libros', 'Podcasts', 'Conferencias', 'Google', 'Otro'] },
     { id: 'buscabais', tipo: 'texto', t: '¿Qué estabais buscando cuando me encontrasteis?', sub: '¿Qué os estaba pasando en ese momento?', ph: 'Por ejemplo: no sabíamos cómo actuar cuando se bloqueaba y en el cole nos decían que en casa teníamos que…' },
     { id: 'paso', tipo: 'texto', t: '¿Qué os hizo dar el paso justo ahora?', ph: 'Por ejemplo: las tardes se nos estaban haciendo muy cuesta arriba y sentíamos que solos no podíamos…' },
     { id: 'otras', tipo: 'texto', t: '¿Mirasteis otras opciones antes? ¿Cuáles, y por qué no os convencieron?', sub: 'Si no mirasteis ninguna, decídmelo también.', ph: 'Por ejemplo: fuimos a un centro de terapia cerca de casa, pero las sesiones eran con él solo y a nosotros no nos explicaban…' },
     { id: 'elegir', tipo: 'varios', t: '¿Qué os hizo elegir ConectaTEA?', sub: 'Marcad todo lo que os influyó.', op: ['Cómo comunica Laura', 'Su sinceridad', 'Lo explica fácil', 'Su contenido ya me ayudó', 'Otras familias', 'El programa', 'Que es online', 'Otro'], mas: 'Contádmelo con vuestras palabras…' },
-    { id: 'freno', tipo: 'varios', t: '¿Hubo algo que casi os frenó?', op: ['El precio', 'El tiempo', 'Que sea online', 'Dudar si funcionaría', 'Nada', 'Otro'], mas: 'Si queréis, contádmelo un poco más…' },
-    { id: 'decidir', tipo: 'varios', t: '¿Qué os ayudó más a decidir?', op: ['La llamada', 'Un mensaje', 'El testimonio de otra familia', 'Una masterclass', 'El contenido de Instagram', 'Otro'] },
+    { id: 'freno', tipo: 'varios', t: '¿Tuvisteis alguna duda antes de dar el paso?', op: ['El precio', 'El tiempo', 'Que sea online', 'Si funcionaría', 'Ninguna', 'Otra'], mas: 'Si queréis, contádmelo un poco más…' },
+    { id: 'decidir', tipo: 'varios', t: '¿Qué fue lo que os ayudó a tomar la decisión?', op: ['La llamada', 'Un mensaje', 'El testimonio de otra familia', 'Una masterclass', 'El contenido de Instagram', 'Otro'] },
     { id: 'objetivos', tipo: 'texto', t: 'Si dentro de unos meses pudierais decir «esto ha cambiado», ¿qué 3 cosas os gustaría que fueran?', ph: '1. Que las mañanas no sean una batalla\n2. Entender por qué explota al llegar del cole\n3. …' },
-    { id: 'vosotros', tipo: 'texto', t: 'Y vosotros, ¿cómo estáis?', sub: 'Cansancio, apoyos, cómo os repartís… Esto también importa.', ph: 'Por ejemplo: yo estoy agotada, mi pareja trabaja hasta tarde y casi todo recae en mí entre semana…' },
+    { id: 'vosotros', tipo: 'texto', t: 'Y vosotros, ¿cómo estáis viviendo este proceso?', ph: 'Por ejemplo: yo estoy agotada, mi pareja trabaja hasta tarde y casi todo recae en mí entre semana…' },
   ]},
   { t: 'Vuestro hijo', fin: 'Ahora vamos con su día a día.', q: [
     { id: 'quien', tipo: 'uno', t: '¿Quién está rellenando esto?', op: ['Mamá', 'Papá', 'Los dos'] },
@@ -1268,7 +1268,7 @@ const ONB_PARTES = [
     { id: 'cole', tipo: 'texto', t: 'Su cole: curso, tipo de aula y los apoyos que tiene.', ph: 'Por ejemplo: 2.º de primaria, aula ordinaria. Tiene PT dos horas a la semana y AL una…' },
     { id: 'grado', tipo: 'uno', t: '¿Qué grado de autismo tiene reconocido?', sub: 'Si tenéis dudas, preguntadme.', op: ['Grado 1', 'Grado 2', 'Grado 3'] },
     { id: 'diagnostico', tipo: 'texto', t: 'El diagnóstico: ¿cuándo y quién os lo dio?', ph: 'Por ejemplo: con 3 años, en el neuropediatra del hospital, después de que la tutora nos avisara de que…' },
-    { id: 'terapias', tipo: 'texto', t: '¿Va a alguna terapia ahora? ¿Cuál, cada cuánto y desde cuándo?', ph: 'Por ejemplo: logopeda una vez por semana desde septiembre. Antes fue a terapia ocupacional un año…' },
+    { id: 'terapias', tipo: 'texto', t: '¿Recibe alguna terapia? ¿Cuál, cada cuánto tiempo y desde cuándo?', ph: 'Por ejemplo: logopeda una vez por semana desde septiembre. Antes fue a terapia ocupacional un año…' },
     { id: 'probado', tipo: 'texto', t: '¿Qué habéis probado antes y qué tal os fue?', ph: 'Por ejemplo: fuimos a un psicólogo seis meses; nos dio pautas, pero en casa no sabíamos aplicarlas…' },
     { id: 'biense', tipo: 'texto', t: '¿Qué se le da bien? ¿Qué es lo que más os gusta de {N}?', ph: 'Por ejemplo: tiene una memoria increíble para los dinosaurios, es muy cariñoso con su hermana…' },
     { id: 'calma', tipo: 'texto', t: '¿Qué le calma cuando está nervioso?', ph: 'Por ejemplo: meterse debajo de la manta con su peluche, que le apretemos fuerte los brazos…' },
@@ -1305,13 +1305,14 @@ const ONB_G1 = [
   { id: 'd5', tipo: 'texto', t: '¿Qué le descoloca más?', sub: 'Cambios de planes, interrupciones, ruidos, perder, situaciones con otros niños…', ph: 'Por ejemplo: si le cambiamos el plan a última hora; el sábado íbamos al parque, llovió y…' },
   { id: 'd6', tipo: 'texto', t: 'En esos momentos, ¿qué hacéis vosotros? ¿Qué funciona y qué lo empeora?', ph: 'Por ejemplo: intentamos razonar con él, pero cuanto más le hablamos, peor; lo único que funciona un poco es…' },
   { id: 'd7', tipo: 'texto', t: 'Si pudierais cambiar un solo momento del día, ¿cuál sería y cómo os gustaría que fuera?', ph: 'Por ejemplo: la llegada del cole. Me gustaría que pudiéramos merendar tranquilos y que me contara…' },
-  { id: 'k1', b: 'Comunicación', tipo: 'texto', t: '¿Cómo os hace saber lo que necesita o quiere?', sub: '¿Hay momentos en los que no lo sabéis?', ph: 'Por ejemplo: lo pide hablando, pero cuando está cansado solo dice «no» y no sabemos qué le pasa…' },
+  { id: 'k1', b: 'Comunicación', tipo: 'texto', t: '¿Os cuenta lo que le pasa o cómo se siente? ¿Qué le cuesta más expresar con palabras?', ph: 'Por ejemplo: de los dinosaurios nos cuenta todo con mucho detalle, pero si le ha pasado algo en el cole no dice nada y nos enteramos por la profe…' },
   { id: 'k2', b: 'Comunicación', tipo: 'texto', t: 'Cuando está muy frustrado, ¿qué pasa con su forma de comunicarse? ¿Puede pedir ayuda o explicar qué le pasa?', ph: 'Por ejemplo: se queda bloqueado y no habla; después, cuando se calma, a veces nos lo cuenta…' },
   { id: 'k3', b: 'Comunicación', tipo: 'texto', t: '¿Cómo entiende las normas, las explicaciones y los cambios?', sub: 'Contadme alguna vez en la que creéis que no os había entendido.', ph: 'Por ejemplo: le dije «recoge la habitación» y se quedó parado; luego entendí que no sabía por dónde empezar…' },
   { id: 'k4', b: 'Comunicación', tipo: 'texto', t: '¿Hace preguntas repetitivas o habla mucho de los mismos temas?', sub: '¿De cuáles, en qué momentos y qué hacéis vosotros?', ph: 'Por ejemplo: pregunta cien veces a qué hora vamos a casa de la abuela, sobre todo los días antes…' },
   { id: 'v1', b: 'Apoyos visuales', tipo: 'texto', t: '¿Qué cosas tenéis que repetirle muchas veces cada día?', ph: 'Por ejemplo: que se lave los dientes, que se ponga los zapatos, que baje el volumen…' },
   { id: 'v2', b: 'Apoyos visuales', tipo: 'texto', t: '¿Cómo le anticipáis ahora lo que va a pasar?', sub: 'Planes, cambios, visitas…', ph: 'Por ejemplo: se lo decimos la noche antes, pero a veces es peor porque se pone nervioso…' },
   { id: 'v3', b: 'Apoyos visuales', tipo: 'texto', t: '¿Habéis usado alguna vez horarios, agendas, pictogramas o fotos? ¿Para qué y cómo funcionó?', sub: 'Si nunca los habéis usado, decídmelo también.', ph: 'Por ejemplo: en el cole tiene una agenda con pictogramas; en casa probamos una en la nevera pero…' },
+  { id: 'extra', b: 'Para terminar', tipo: 'texto', opcional: true, t: '¿Hay algo más que queráis contarme y que no os haya preguntado?', sub: 'Si no, podéis seguir sin escribir nada.', ph: 'Lo que sea: algo que os preocupa, algo que os gustaría que supiera…' },
 ];
 const ONB_G2 = [
   { id: 'd1', tipo: 'texto', t: '¿Qué momentos le provocan llanto, rabietas, conductas repetitivas o desbordamiento?', ph: 'Por ejemplo: cuando hay mucho ruido, al salir del parque y a la hora del baño…' },
@@ -1328,6 +1329,7 @@ const ONB_G2 = [
   { id: 'v1', b: 'Apoyos visuales', tipo: 'texto', t: '¿Qué tenéis que repetirle o explicarle una y otra vez?', ph: 'Por ejemplo: que no se puede salir a la calle sin zapatos, que ahora no toca el móvil…' },
   { id: 'v2', b: 'Apoyos visuales', tipo: 'texto', t: '¿Tiene alguna forma de elegir? ¿Cómo lo hace?', sub: 'Entre dos objetos, fotos, pictogramas, gestos…', ph: 'Por ejemplo: si le enseñamos dos zumos, coge el que quiere; con fotos todavía no lo hemos probado…' },
   { id: 'v3', b: 'Apoyos visuales', tipo: 'texto', t: '¿Habéis usado alguna vez agendas, pictogramas o secuencias de fotos? ¿Para qué y cómo funcionó?', ph: 'Por ejemplo: en el cole usan pictogramas para el baño; en casa no hemos sabido cómo empezar…' },
+  { id: 'extra', b: 'Para terminar', tipo: 'texto', opcional: true, t: '¿Hay algo más que queráis contarme y que no os haya preguntado?', sub: 'Si no, podéis seguir sin escribir nada.', ph: 'Lo que sea: algo que os preocupa, algo que os gustaría que supiera…' },
 ];
 
 let ONB = null; // { r: respuestas, pos: {p, i} | 'bienvenida' | 'pasos' | {fin:p} | 'enviar' }
@@ -1340,7 +1342,7 @@ function onbPreguntas(p){
 const onbNino = (t) => t.replace(/\{N\}/g, DATOS.nino);
 function onbHecha(q){
   const v = ONB.r[q.id];
-  if (q.tipo === 'archivos') return true;
+  if (q.tipo === 'archivos' || q.opcional) return true;
   if (q.tipo === 'varios') return Array.isArray(v) && v.length > 0;
   return !!(v && String(v).trim());
 }
@@ -1437,7 +1439,7 @@ function onbPintar(){
     cuerpo.append(ta, aviso);
     cuerpo.append(el('button', {class:'btn btn-prim onb-sig', type:'button', onclick: () => {
       const t = (ta.value || '').trim();
-      if (t.length > 0 && t.length < 80 && aviso.hidden){ aviso.hidden = false; return; }
+      if (!q.opcional && t.length > 0 && t.length < 80 && aviso.hidden){ aviso.hidden = false; return; }
       onbSiguiente();
     }}, 'Siguiente'));
   } else if (q.tipo === 'uno' || q.tipo === 'varios'){
