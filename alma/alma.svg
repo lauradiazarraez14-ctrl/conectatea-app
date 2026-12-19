@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Alma">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4F2F0"/>
+      <stop offset="1" stop-color="#CFE7E4"/>
+    </linearGradient>
+    <linearGradient id="pelo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5A3A2C"/>
+      <stop offset="1" stop-color="#3E271D"/>
+    </linearGradient>
+    <linearGradient id="piel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D3BE"/>
+      <stop offset="1" stop-color="#EDC0A6"/>
+    </linearGradient>
+    <clipPath id="circ"><circle cx="256" cy="256" r="256"/></clipPath>
+  </defs>
+  <g clip-path="url(#circ)">
+    <rect width="512" height="512" fill="url(#fondo)"/>
+    <!-- pelo de detrás -->
+    <path d="M128 250c-6-92 46-160 128-160s136 66 128 160c-3 40 10 92 30 132-46 26-110 30-158 30s-112-4-158-30c20-40 33-92 30-132z" fill="url(#pelo)"/>
+    <!-- hombros y blusa -->
+    <path d="M78 512c6-84 70-128 178-128s172 44 178 128z" fill="#F4C9B6"/>
+    <path d="M78 512c6-84 70-128 178-128s172 44 178 128z" fill="#FCE1D6"/>
+    <path d="M206 392c14 26 32 38 50 38s36-12 50-38c-14-6-32-9-50-9s-36 3-50 9z" fill="url(#piel)"/>
+    <path d="M196 396c16 34 36 50 60 50s44-16 60-50" fill="none" stroke="#E9B9A2" stroke-width="5" stroke-linecap="round"/>
+    <!-- cuello -->
+    <path d="M222 330h68v60c-10 14-22 20-34 20s-24-6-34-20z" fill="#EBBDA3"/>
+    <!-- cara -->
+    <ellipse cx="256" cy="250" rx="92" ry="106" fill="url(#piel)"/>
+    <!-- orejas y pendientes -->
+    <ellipse cx="166" cy="262" rx="13" ry="20" fill="#EDC0A6"/>
+    <ellipse cx="346" cy="262" rx="13" ry="20" fill="#EDC0A6"/>
+    <circle cx="166" cy="290" r="6" fill="#0A777E"/>
+    <circle cx="346" cy="290" r="6" fill="#0A777E"/>
+    <!-- flequillo y melena delantera -->
+    <path d="M160 246c-4-78 40-128 102-128 58 0 100 44 96 112-30-6-62-26-84-56-26 38-70 64-114 72z" fill="url(#pelo)"/>
+    <path d="M160 240c-14 50-10 110 8 150 10-30 12-70 6-112z" fill="url(#pelo)"/>
+    <path d="M352 236c14 50 10 114-8 154-10-30-12-74-6-114z" fill="url(#pelo)"/>
+    <!-- cejas -->
+    <path d="M206 226q18-10 36-2" fill="none" stroke="#4A2F23" stroke-width="5" stroke-linecap="round"/>
+    <path d="M270 224q18-8 36 2" fill="none" stroke="#4A2F23" stroke-width="5" stroke-linecap="round"/>
+    <!-- ojos sonrientes -->
+    <path d="M210 256q14-14 28 0" fill="none" stroke="#2E2420" stroke-width="6" stroke-linecap="round"/>
+    <path d="M274 256q14-14 28 0" fill="none" stroke="#2E2420" stroke-width="6" stroke-linecap="round"/>
+    <!-- mejillas -->
+    <ellipse cx="208" cy="290" rx="18" ry="10" fill="#EE8C73" opacity=".28"/>
+    <ellipse cx="304" cy="290" rx="18" ry="10" fill="#EE8C73" opacity=".28"/>
+    <!-- nariz y sonrisa -->
+    <path d="M256 268q-6 16 2 20" fill="none" stroke="#D9A189" stroke-width="4" stroke-linecap="round"/>
+    <path d="M228 308q28 24 56 0" fill="none" stroke="#B5584A" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

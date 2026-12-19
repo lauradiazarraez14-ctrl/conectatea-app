@@ -1,6 +1,6 @@
 // Tu espacio ConectaTEA — funciona sin conexión.
 // La página se pide primero a internet (para que los cambios lleguen al momento) y, si no hay, se usa la guardada.
-const VERSION = 'ctea-v3';
+const VERSION = 'ctea-v4';
 const BASE = ['./', './manifest.webmanifest', './logo-blanco.png', './logo-completo.png', './logo-180.png', './logo-192.png', './logo-512.png',
   './fuentes/montserrat.css', './fuentes/montserrat-latin.woff2', './fuentes/montserrat-latin-ext.woff2'];
 
@@ -17,6 +17,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === location.origin && url.pathname.startsWith('/alma')) return; // la app de Alma va aparte
 
   // La página: primero internet, si no, la guardada (sin tener en cuenta el ?f=...).
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/'))) {
