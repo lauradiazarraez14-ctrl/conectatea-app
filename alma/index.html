@@ -64,6 +64,12 @@ h1{margin:4px 0 0;text-align:center;font-weight:600;font-size:25px;color:var(--m
 .btn{display:block;width:100%;max-width:300px;margin:16px auto 0;height:50px;border:0;border-radius:25px;background:var(--marca);color:#fff;font-weight:600;cursor:pointer}
 .error{color:#B4532F;font-size:14px;font-weight:500}
 .marco{flex:1;width:100%;border:0;margin-top:10px;border-radius:16px;background:var(--sup)}
+.clip{width:50px;height:50px;flex:none;border:1px solid var(--borde);border-radius:50%;background:var(--sup);color:var(--marca);display:grid;place-items:center;cursor:pointer}
+.clip svg{width:22px;height:22px}
+.adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adjs span{background:var(--turq);color:var(--turq-txt);border-radius:14px;padding:5px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center;max-width:100%}
+.adjs button{border:0;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+.m .arch{display:block;font-size:13px;opacity:.85;margin-top:4px}
 </style>
 </head>
 <body>
@@ -100,9 +106,12 @@ h1{margin:4px 0 0;text-align:center;font-weight:600;font-size:25px;color:var(--m
     <b>Casa</b><span>Más adelante</span></div>
   <form class="pedir" id="f-inicio">
     <label for="t-inicio" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Dime qué quieres que haga</label>
+    <button class="clip" type="button" aria-label="Adjuntar una foto o un archivo" data-clip="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
+    <input type="file" id="file-inicio" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" multiple hidden>
     <textarea id="t-inicio" rows="1" placeholder="Dime qué quieres que haga…"></textarea>
     <button class="env" aria-label="Enviármelo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
+  <div class="adjs" id="adjs-inicio"></div>
 </div>
 
 <div class="app" id="v-chat" hidden style="height:100%">
@@ -114,9 +123,12 @@ h1{margin:4px 0 0;text-align:center;font-weight:600;font-size:25px;color:var(--m
   <div class="hilo" id="hilo"></div>
   <form class="pedir" id="f-chat" style="padding-top:8px">
     <label for="t-chat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escríbeme</label>
+    <button class="clip" type="button" aria-label="Adjuntar una foto o un archivo" data-clip="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
+    <input type="file" id="file-chat" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" multiple hidden>
     <textarea id="t-chat" rows="1" placeholder="Escríbeme…"></textarea>
     <button class="env" aria-label="Enviármelo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
+  <div class="adjs" id="adjs-chat"></div>
 </div>
 
 <div class="app" id="v-familias" hidden style="height:100%">
@@ -185,6 +197,7 @@ function pintarHilo(forzar) {
   if (!DATOS.msgs.length) { const v = document.createElement('div'); v.className = 'vacio'; v.textContent = 'Pídeme lo que necesites: agendar una sesión, preparar un informe, revisar algo del negocio…'; hilo.append(v); }
   DATOS.msgs.forEach(m => {
     const d = document.createElement('div'); d.className = 'm ' + m.de; d.textContent = m.texto;
+    (m.adjuntos || []).forEach(a => { const x = document.createElement('span'); x.className = 'arch'; x.textContent = 'Archivo: ' + a.nombre; d.append(x); });
     const t = document.createElement('time'); t.textContent = diaHora(m.t); d.append(t); hilo.append(d);
   });
   if (trabajando()) { const e = document.createElement('div'); e.className = 'escribiendo'; e.textContent = macOn() ? 'Alma está trabajando…' : 'Esperando a que el Mac de casa lo recoja…'; hilo.append(e); }
@@ -197,19 +210,56 @@ async function leer() {
   catch (e) { if (String(e.message).includes('SIN_ACCESO')) { guarda('alma_llave', null); LLAVE = null; ver('login'); } }
   pidiendo = false;
 }
-async function mandar(ta) {
-  const texto = ta.value.trim(); if (!texto) return;
-  ta.value = ''; ta.style.height = '';
-  DATOS.msgs.push({ de: 'laura', texto, t: Date.now(), estado: 'nuevo' });
+const ADJ = { inicio: [], chat: [] };
+function aBase64(blob) { return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(blob); }); }
+async function preparar(f) {
+  if (/^image\//.test(f.type)) {
+    try {
+      const img = await createImageBitmap(f);
+      const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+      return { nombre: f.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', b64: await aBase64(b) };
+    } catch (e) {}
+  }
+  if (f.size > 15e6) throw new Error('GRANDE');
+  return { nombre: f.name, mime: f.type || 'application/octet-stream', b64: await aBase64(f) };
+}
+function pintarAdj(n) {
+  const c = $('adjs-' + n); c.replaceChildren();
+  ADJ[n].forEach((f, i) => {
+    const sp = document.createElement('span'); sp.textContent = f.name;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Quitar ' + f.name);
+    x.onclick = () => { ADJ[n].splice(i, 1); pintarAdj(n); };
+    sp.append(x); c.append(sp);
+  });
+}
+async function mandar(ta, n) {
+  const texto = ta.value.trim(); const archivos = ADJ[n].slice();
+  if (!texto && !archivos.length) return;
+  ta.value = ''; ta.style.height = ''; ADJ[n] = []; pintarAdj(n);
+  DATOS.msgs.push({ de: 'laura', texto: texto, adjuntos: archivos.map(f => ({ nombre: f.name })), t: Date.now(), estado: 'nuevo' });
   ver('chat');
-  try { DATOS = await srv('almaEnviar', CLAVE, LLAVE, texto); pintarHilo(true); pintarInicio(); }
-  catch (e) { DATOS.msgs.pop(); ta.value = texto; pintarHilo(true); alertaSinRed(); }
+  try {
+    const adj = [];
+    for (const f of archivos) adj.push(await preparar(f));
+    DATOS = await srv('almaEnviar', CLAVE, LLAVE, texto, adj); pintarHilo(true); pintarInicio();
+  } catch (e) {
+    DATOS.msgs.pop(); ta.value = texto; ADJ[n] = archivos; pintarAdj(n); pintarHilo(true);
+    const er = document.createElement('div'); er.className = 'escribiendo';
+    er.textContent = String(e.message).includes('GRANDE') ? 'Ese archivo es demasiado grande (más de 15 MB). Mándamelo por otro lado o en trozos.' : 'No se ha podido enviar. Mira la conexión y prueba otra vez.';
+    $('hilo').append(er);
+  }
 }
 function alertaSinRed() { const e = document.createElement('div'); e.className = 'escribiendo'; e.textContent = 'No se ha podido enviar. Mira la conexión y prueba otra vez.'; $('hilo').append(e); }
 ['inicio', 'chat'].forEach(n => {
   const ta = $('t-' + n);
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; });
-  $('f-' + n).addEventListener('submit', (e) => { e.preventDefault(); mandar(ta); });
+  $('f-' + n).addEventListener('submit', (e) => { e.preventDefault(); mandar(ta, n); });
+  const inp = $('file-' + n);
+  document.querySelector('[data-clip="' + n + '"]').onclick = () => inp.click();
+  inp.onchange = () => { ADJ[n] = ADJ[n].concat([...inp.files]).slice(0, 6); inp.value = ''; pintarAdj(n); };
 });
 $('b-volver').onclick = () => { ver('inicio'); pintarInicio(); };
 $('b-negocio').onclick = () => { $('neg-txt').textContent = 'Lo estoy montando'; };
