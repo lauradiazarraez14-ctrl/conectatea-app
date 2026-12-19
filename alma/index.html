@@ -218,6 +218,7 @@ $('f-login').addEventListener('submit', async (e) => {
 if (!CLAVE) { ver('login'); $('login-txt').textContent = 'Abre esta app desde el enlace que te pasó Alma.'; $('f-login').hidden = true; }
 else if (!LLAVE) ver('login');
 else { ver('inicio'); pintarInicio(); leer(); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 setInterval(() => { if (document.visibilityState === 'visible') leer(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leer(); });
 }
