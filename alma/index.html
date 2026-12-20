@@ -251,7 +251,7 @@ function pintarHilo(forzar) {
   hilo.replaceChildren();
   if (!DATOS.msgs.length) { const v = document.createElement('div'); v.className = 'vacio'; v.textContent = 'Pídeme lo que necesites: agendar una sesión, preparar un informe, revisar algo del negocio…'; hilo.append(v); }
   DATOS.msgs.forEach(m => {
-    const d = document.createElement('div'); d.className = 'm ' + m.de; d.textContent = m.texto;
+    const d = document.createElement('div'); d.className = 'm ' + m.de; d.textContent = String(m.texto || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '');
     (m.adjuntos || []).forEach(a => { const x = document.createElement('span'); x.className = 'arch'; x.textContent = 'Archivo: ' + a.nombre; d.append(x); });
     const t = document.createElement('time'); t.textContent = diaHora(m.t); d.append(t); hilo.append(d);
   });
