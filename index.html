@@ -32,11 +32,7 @@
   --turq-pastel:#D3EAE8; --turq-pastel-txt:#285C5E; --teja-pastel:#FCE1D6; --teja-txt:#8A452F;
   --font:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
-  --fondo:#0B1718; --superficie:#122426; --borde:#21403F;
-  --texto:#E6F2F2; --apoyo:#AFC6C6; --tenue:#8DA7A8;
-  --marca:#0A777E; --petroleo:#0A6A70; --verde:#5CC8C4; --menta:#D6F3F1; --menta-suave:#123334; --coral:#F5A083; --coral-suave:#3A2620;
-  --turq-pastel:#16393A; --turq-pastel-txt:#9FDCD7; --teja-pastel:#3D2A23; --teja-txt:#F5B9A3; color-scheme:dark}}
+/* Siempre en claro, con la misma tonalidad que la app de Laura (decidido 20/12/2026) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--fondo);color:var(--texto);font-family:var(--font);font-size:15px;line-height:1.45}
@@ -74,7 +70,7 @@ button{cursor:pointer}
 .semana span{display:inline-block;background:var(--marca);color:#fff;font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px}
 .nota-laura{background:var(--menta-suave);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .etq-laura{color:var(--petroleo)}
-@media (prefers-color-scheme: dark){.etq-laura{color:var(--menta)}}
+
 .nota-laura p{margin:4px 0 0;font-size:14px;white-space:pre-line}
 .tareas{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .tareas li{position:relative;padding-left:22px;font-weight:500}
@@ -180,7 +176,7 @@ nav.tabs button[aria-current="page"] b{background:var(--coral)}
 .tareas li::before{background:var(--coral)}
 .enlace{color:var(--teja-txt)}
 .linea strong{color:var(--marca)}
-.barra{background:var(--marca);padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.barra{background:linear-gradient(120deg,#0A777E 0%,#2E9C9A 55%,#EE8C73 115%);padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
 .barra .in{max-width:440px;margin:0 auto;display:flex;justify-content:center;align-items:center}
 .barra img{width:84px;height:auto;display:block}
 body.con-barra .app{padding-top:0}
@@ -190,7 +186,7 @@ body.con-barra{background:#EAF0EF}
 body.con-barra .barra,body.con-barra .app{width:calc(100% - 20px);max-width:440px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 body.con-barra .barra{margin-top:calc(env(safe-area-inset-top,0px) + 10px);padding:14px 16px;border-radius:24px 24px 0 0}
 body.con-barra .app{background:var(--fondo);border-radius:0 0 24px 24px;border:1px solid rgba(10,119,126,.10);border-top:0;padding-bottom:18px;margin-bottom:96px;min-height:calc(100vh - 230px)}
-@media (prefers-color-scheme: dark){body.con-barra{background:#071012}}
+
 nav.tabs button b{width:64px!important;height:4px;border-radius:3px}
 .esc-portada{display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center;padding:22px 18px}
 .esc-portada p{margin:0;color:var(--apoyo);line-height:1.5}
