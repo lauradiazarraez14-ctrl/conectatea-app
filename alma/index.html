@@ -389,6 +389,8 @@ else if (!LLAVE) ver('login');
 else { ver('inicio'); pintarInicio(); leer(); }
 $('a-familias').onclick = () => {
   const m = $('marco');
+  // Ya has entrado con tu código aquí: la app de familias usa la misma llave, así no te lo vuelve a pedir.
+  try { if (LLAVE && !localStorage.getItem('ctea_laura')) localStorage.setItem('ctea_laura', LLAVE); } catch (e) {}
   if (!m.src) m.src = '/?laura=' + encodeURIComponent(CLAVE || '');
   ver('familias');
 };
