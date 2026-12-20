@@ -190,7 +190,9 @@ const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZ
 const $ = (id) => document.getElementById(id);
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
 const p = new URLSearchParams(location.search);
-if (p.get('laura')) { guarda('alma_clave', p.get('laura')); history.replaceState(null, '', location.pathname); }
+if (p.get('laura')) guarda('alma_clave', p.get('laura'));
+// La clave se queda en la dirección: el icono de la pantalla de inicio abre esta misma dirección (el móvil le da almacenamiento aparte).
+else if (guarda('alma_clave')) history.replaceState(null, '', location.pathname + '?laura=' + encodeURIComponent(guarda('alma_clave')));
 const CLAVE = guarda('alma_clave');
 let LLAVE = guarda('alma_llave');
 let DATOS = { msgs: [], latido: 0, ahora: Date.now() };
