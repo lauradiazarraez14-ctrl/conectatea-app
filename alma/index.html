@@ -70,6 +70,16 @@ h1{margin:4px 0 0;text-align:center;font-weight:600;font-size:25px;color:var(--m
 .adjs span{background:var(--turq);color:var(--turq-txt);border-radius:14px;padding:5px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center;max-width:100%}
 .adjs button{border:0;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
 .m .arch{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.hoy{margin-top:20px;background:var(--sup);border:1px solid var(--borde);border-radius:20px;padding:16px 18px}
+.hoy h2{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--marca)}
+.hoy h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--apoyo)}
+.fila{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--borde);text-decoration:none;color:inherit;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font:inherit}
+.fila:first-of-type{border-top:0}
+.fila .h{font-weight:600;min-width:46px;color:var(--marca)}
+.fila .t{flex:1;min-width:0}.fila .t small{display:block;color:var(--apoyo);font-size:12.5px}
+.fila .ir{color:var(--marca);font-size:13px;font-weight:600}
+.tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--marca);flex:none;background:none;cursor:pointer}
+.nada{color:var(--apoyo);font-size:14px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -93,6 +103,7 @@ h1{margin:4px 0 0;text-align:center;font-weight:600;font-size:25px;color:var(--m
   <div class="foto"><img src="alma.jpg?v=2" alt="Alma"><span class="punto" id="punto"></span></div>
   <div class="dice" id="dice"><b>Laura, ¿qué necesitas?</b></div>
   <div class="estado" id="estado"></div>
+  <section class="hoy" id="hoy" aria-label="Hoy"></section>
   <div class="bolas">
     <button class="bola fam" type="button" id="a-familias">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>
@@ -167,6 +178,49 @@ function diaHora(t) {
 function macOn() { return DATOS.latido && (DATOS.ahora - DATOS.latido) < 3 * 60 * 1000; }
 function trabajando() { return DATOS.msgs.some(m => m.de === 'laura' && m.estado !== 'hecho'); }
 
+function el(tag, attrs, ...hijos) {
+  const n = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => k === 'class' ? n.className = v : k.startsWith('on') ? n[k] = v : n.setAttribute(k, v));
+  hijos.flat().forEach(h => h != null && n.append(h.nodeType ? h : document.createTextNode(h)));
+  return n;
+}
+function pintarHoy() {
+  const c = $('hoy'), h = DATOS.hoy || {}, f = DATOS.familias || {}, hoyISO = new Date().toLocaleDateString('sv-SE');
+  const dia = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' });
+  const filas = [el('h2', {}, 'Hoy, ' + dia)];
+  const agenda = h.dia === hoyISO ? (h.agenda || []) : [];
+  if (!agenda.length) filas.push(el('div', { class: 'nada' }, h.dia === hoyISO ? 'Hoy no tienes nada agendado.' : 'Estoy mirando tu agenda…'));
+  agenda.forEach(a => filas.push(a.enlace
+    ? el('a', { class: 'fila', href: a.enlace, target: '_blank', rel: 'noopener' }, el('span', { class: 'h' }, a.hora), el('span', { class: 't' }, a.titulo, el('small', {}, a.detalle)), el('span', { class: 'ir' }, 'Zoom'))
+    : el('div', { class: 'fila' }, el('span', { class: 'h' }, a.hora), el('span', { class: 't' }, a.titulo, el('small', {}, a.detalle)))));
+  const esperando = [];
+  if (f.pautas) esperando.push(f.pautas === 1 ? '1 pauta en borrador para publicar' : f.pautas + ' pautas en borrador para publicar');
+  if (f.apoyos) esperando.push(f.apoyos === 1 ? '1 cosa que han subido las familias' : f.apoyos + ' cosas que han subido las familias');
+  if (f.dudas) esperando.push(f.dudas === 1 ? '1 duda para la grupal' : f.dudas + ' dudas para la grupal');
+  if (esperando.length) {
+    filas.push(el('h3', {}, 'Esperando tu visto bueno'));
+    esperando.forEach(t => filas.push(el('button', { class: 'fila', type: 'button', onclick: () => $('a-familias').click() }, el('span', { class: 't' }, t), el('span', { class: 'ir' }, 'Ver'))));
+  }
+  if (h.correo && h.dia === hoyISO) {
+    filas.push(el('h3', {}, 'Correo'));
+    filas.push(el('button', { class: 'fila', type: 'button', onclick: () => ver('chat') }, el('span', { class: 't' },
+      (h.correo.importantes ? h.correo.importantes + (h.correo.importantes === 1 ? ' correo importante' : ' correos importantes') : 'Nada importante'),
+      el('small', {}, h.correo.archivar ? h.correo.archivar + ' para archivar' : '')), el('span', { class: 'ir' }, 'Ver')));
+  }
+  const rec = (DATOS.recordatorios || []).filter(r => r.dia <= hoyISO);
+  if (rec.length) {
+    filas.push(el('h3', {}, 'Pendientes'));
+    rec.forEach(r => filas.push(el('div', { class: 'fila' },
+      el('button', { class: 'tick', type: 'button', 'aria-label': 'Hecho: ' + r.texto, onclick: async () => { try { DATOS = await srv('almaHecho', CLAVE, LLAVE, r.id); pintarHoy(); } catch (e) {} } }),
+      el('span', { class: 't' }, r.texto, r.dia < hoyISO ? el('small', {}, 'Del ' + r.dia.split('-').reverse().slice(0, 2).join('/')) : null))));
+  }
+  const man = h.dia === hoyISO ? (h.manana || []) : [];
+  if (man.length) {
+    filas.push(el('h3', {}, 'Mañana'));
+    man.forEach(a => filas.push(el('div', { class: 'fila' }, el('span', { class: 'h' }, a.hora), el('span', { class: 't' }, a.titulo, el('small', {}, a.detalle)))));
+  }
+  c.replaceChildren(...filas);
+}
 function pintarInicio() {
   const h = new Date().getHours();
   $('saludo').textContent = (h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', Laura';
@@ -186,6 +240,7 @@ function pintarInicio() {
     a.style.color = 'var(--marca)'; a.onclick = (e) => { e.preventDefault(); ver('chat'); };
     $('estado').append(a);
   }
+  pintarHoy();
 }
 let ultimoN = -1;
 function pintarHilo(forzar) {
