@@ -203,6 +203,17 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 {
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
+// Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
+const VERSION_APP = '2026-12-20-c';
+async function mirarVersion() {
+  try {
+    const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/VERSION_APP = '([^']+)'/);
+    if (m && m[1] !== VERSION_APP && sessionStorage.getItem('alma_recargada') !== m[1]) { sessionStorage.setItem('alma_recargada', m[1]); location.reload(); }
+  } catch (e) {}
+}
+mirarVersion(); setInterval(() => { if (document.visibilityState === 'visible') mirarVersion(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mirarVersion(); });
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
 const p = new URLSearchParams(location.search);
 if (p.get('laura')) guarda('alma_clave', p.get('laura'));
