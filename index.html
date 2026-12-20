@@ -1197,6 +1197,7 @@ function tarjetaRevision(p){
   const ta = el('textarea', {'aria-label':'Tu comentario', placeholder: p.tipo === 'Cambio' ? 'Ej.: Claro, te lo cambio hoy y te lo subo a Materiales.' : 'Ej.: Está muy bien. Solo cambia…'});
   const env = el('button', {class:'btn btn-prim', type:'button'}, 'Enviar a ' + p.madre);
   const err = el('p', {class:'error', hidden:''});
+  const quitar = el('button', {class:'btn btn-sec', type:'button', style:'margin-top:8px'}, 'Ya se lo he contestado: quitar');
   const tarjeta = el('div', {class:'tarjeta rev'},
     el('div', {class:'fila'}, el('div', {class: 'ico' + (p.tipo === 'Cambio' ? ' c' : '') + (p.esVideo ? ' largo' : '')}, p.tipo === 'Cambio' ? 'PICTO' : p.esVideo ? 'VÍDEO' : p.esPdf ? 'PDF' : 'FOTO'),
       el('div', {class:'txt'}, el('h4', {}, quien), el('p', {}, p.tipo === 'Cambio' ? 'Pide un cambio en: ' : p.tipo + ': ', el('strong', {}, p.apoyo)))),
@@ -1204,7 +1205,17 @@ function tarjetaRevision(p){
     p.img ? el('img', {src:p.img, alt:p.apoyo}) : null,
     p.esPdf || p.esVideo ? el('button', {class:'mini', type:'button', style:'margin-top:10px', onclick: () => abrirLaura(p.archivo)}, p.esVideo ? 'Ver el vídeo' : 'Ver el PDF') : null,
     p.texto ? el('p', {class:'cita'}, '«' + p.texto + '»') : null,
-    el('label', {class:'mini-lbl'}, 'Tu comentario'), ta, err, env);
+    el('label', {class:'mini-lbl'}, 'Tu comentario'), ta, err, env, quitar);
+  quitar.onclick = async () => {
+    quitar.disabled = true; err.hidden = true;
+    try {
+      await srv('peticionRevisada', LAURA, LLAVE, p.fila);
+      tarjeta.remove();
+      N_APOYOS = Math.max(N_APOYOS - 1, 0); $('n-pend').textContent = N_APOYOS;
+      if (!N_APOYOS) $('todo-hecho').hidden = false;
+      cuentaTab('t-piden', N_APOYOS + BORR.length + DUDAS_L.reduce((a, g) => a + g.dudas.length, 0));
+    } catch(e){ if (!sinAcceso(e)){ quitar.disabled = false; err.textContent = 'No se ha podido quitar. Prueba otra vez.'; err.hidden = false; } }
+  };
   env.onclick = async () => {
     if (!ta.value.trim()){ err.textContent = 'Escribe el comentario antes de enviar.'; err.hidden = false; return; }
     env.disabled = true; err.hidden = true;
