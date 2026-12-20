@@ -62,7 +62,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .codigo{width:180px;height:56px;text-align:center;font-size:26px;letter-spacing:10px;border:1px solid var(--borde);border-radius:14px;background:var(--sup)}
 .btn{display:block;width:100%;max-width:300px;margin:16px auto 0;height:50px;border:0;border-radius:25px;background:var(--marca);color:#fff;font-weight:600;cursor:pointer}
 .error{color:#B4532F;font-size:14px;font-weight:500}
-.marco{flex:1;width:100%;border:0;margin-top:10px;border-radius:16px;background:var(--sup)}
+.marco{flex:1;width:calc(100% + 40px);margin:8px -20px 0;border:0;background:var(--fondo)}
 .clip{width:50px;height:50px;flex:none;border:1px solid var(--borde);border-radius:50%;background:var(--sup);color:var(--marca);display:grid;place-items:center;cursor:pointer}
 .clip svg{width:22px;height:22px}
 .adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -391,7 +391,7 @@ $('a-familias').onclick = () => {
   const m = $('marco');
   // Ya has entrado con tu código aquí: la app de familias usa la misma llave, así no te lo vuelve a pedir.
   try { if (LLAVE && !localStorage.getItem('ctea_laura')) localStorage.setItem('ctea_laura', LLAVE); } catch (e) {}
-  if (!m.src) m.src = '/?laura=' + encodeURIComponent(CLAVE || '');
+  if (!m.src) m.src = '/?laura=' + encodeURIComponent(CLAVE || '') + '&dentro=1';
   ver('familias');
 };
 $('b-volver2').onclick = () => { ver('inicio'); pintarInicio(); };

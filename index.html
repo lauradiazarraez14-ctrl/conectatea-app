@@ -23,6 +23,7 @@
   })();
 </script>
 <link rel="stylesheet" href="fuentes/montserrat.css">
+<script>if (/[?&]dentro=1/.test(location.search)) document.documentElement.classList.add('dentro');</script>
 <style>
 :root{
   --fondo:#FFF9F6; --superficie:#FFFFFF; --borde:#D5E7E7;
@@ -241,6 +242,15 @@ nav.tabs button b{width:52px!important}
 .onb-bienv{background:var(--turq-pastel);color:var(--texto);border-radius:18px;padding:18px 20px;font-size:16px;line-height:1.5}
 .onb-bienv p{margin:0 0 10px}.onb-bienv ul{margin:0 0 10px;padding-left:20px}.onb-bienv li{margin-bottom:6px}
 .onb-firma{font-weight:800;color:var(--marca);margin:0!important}
+
+/* Dentro de la app de Alma (Familias): sin marco, sin barra del logo y siempre en claro, como una parte más de Alma */
+html.dentro{--fondo:#FFF9F6;--superficie:#FFFFFF;--borde:#D5E7E7;--texto:#14313A;--apoyo:#47626A;--tenue:#586E75;
+  --marca:#0A777E;--petroleo:#0A777E;--verde:#0A777E;--menta:#D6F3F1;--menta-suave:#E7F3F2;--coral:#F28C6B;--coral-suave:#FDEAE2;
+  --turq-pastel:#D3EAE8;--turq-pastel-txt:#285C5E;--teja-pastel:#FCE1D6;--teja-txt:#8A452F;color-scheme:light}
+html.dentro body,html.dentro body.con-barra{background:var(--fondo)}
+html.dentro #barra,html.dentro #instalar,html.dentro #v-laura>.cab{display:none!important}
+html.dentro body.con-barra .app,html.dentro .app{width:100%;max-width:460px;margin:0 auto;border:0;border-radius:0;min-height:0;padding:6px 16px 40px;background:var(--fondo)}
+html.dentro .etq-laura{color:var(--marca)}
 </style>
 </head>
 <body>
