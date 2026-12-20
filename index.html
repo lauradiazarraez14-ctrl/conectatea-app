@@ -23,7 +23,7 @@
   })();
 </script>
 <link rel="stylesheet" href="fuentes/montserrat.css">
-<script>if (/[?&]dentro=1/.test(location.search)) document.documentElement.classList.add('dentro');</script>
+<script>try { if (/[?&]dentro=1/.test(location.search) || window.top !== window.self) document.documentElement.classList.add('dentro'); } catch (e) { document.documentElement.classList.add('dentro'); }</script>
 <style>
 :root{
   --fondo:#FFF9F6; --superficie:#FFFFFF; --borde:#D5E7E7;
