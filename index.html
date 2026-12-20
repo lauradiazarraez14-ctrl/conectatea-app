@@ -1124,7 +1124,21 @@ function pintarDudasLaura(){
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   $('dudas-laura').replaceChildren(...DUDAS_L.flatMap(g => [
     el('p', {class:'grupal-tit'}, new Date(g.cuando).setHours(0, 0, 0, 0) === hoy.getTime() ? 'Grupal de hoy' : 'Grupal del ' + g.grupal),
-    ...g.dudas.map(d => el('div', {class:'tarjeta duda'}, el('h4', {style:'margin-bottom:6px'}, d.madre + (d.nino ? ' · ' + d.nino : '')), el('p', {}, d.texto), el('small', {}, 'Llegó ' + hace(d.fecha))))]));
+    ...g.dudas.map(tarjetaDudaLaura)]));
+}
+// «Ya la he respondido»: deja de salirte aquí. La madre la sigue viendo en su app.
+function tarjetaDudaLaura(d){
+  const btn = el('button', {class:'btn btn-sec', type:'button', style:'margin-top:10px'}, 'Ya la he respondido');
+  const t = el('div', {class:'tarjeta duda'}, el('h4', {style:'margin-bottom:6px'}, d.madre + (d.nino ? ' · ' + d.nino : '')), el('p', {}, d.texto), el('small', {}, 'Llegó ' + hace(d.fecha)), btn);
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Quitando…';
+    try {
+      DUDAS_L = await srv('dudaRespondida', LAURA, LLAVE, d.carpeta, d.fecha);
+      pintarDudasLaura();
+      cuentaTab('t-piden', N_APOYOS + BORR.length + DUDAS_L.reduce((a, g) => a + g.dudas.length, 0));
+    } catch(e){ btn.disabled = false; btn.textContent = sinRed(e) ? 'Sin conexión. Prueba otra vez' : 'No se ha podido. Prueba otra vez'; }
+  };
+  return t;
 }
 
 let BORR = [], PUBLICADAS = 0, FALTA_AVISO = false;
@@ -1158,7 +1172,9 @@ function tarjetaPauta(p){
   return t;
 }
 
+let N_APOYOS = 0;
 function pintarLaura(lista){
+  N_APOYOS = lista.length;
   $('n-pend').textContent = lista.length;
   cuentaTab('t-piden', lista.length + BORR.length + DUDAS_L.reduce((a, g) => a + g.dudas.length, 0));
   $('todo-hecho').hidden = lista.length > 0;
