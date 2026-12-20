@@ -108,6 +108,12 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .manana .cita{padding:10px 14px;background:var(--sup);border:1px solid var(--borde)}
 .manana .cita .h{font-size:15px;color:var(--marca)}
 .nada{color:var(--apoyo);font-size:14px;padding:12px 16px;background:var(--sup);border:1px dashed var(--borde);border-radius:16px}
+.correo-lista{display:flex;flex-direction:column;gap:10px;padding:16px 0}
+.correo-it{background:var(--sup);border:1px solid var(--borde);border-left:5px solid #F2C14E;border-radius:16px;padding:12px 14px}
+.correo-it b{display:block;font-weight:600}
+.correo-it span{display:block;font-size:13px;color:var(--apoyo);margin-top:2px}
+.correo-it p{margin:6px 0 0;font-size:14px}
+.correo-txt{background:var(--sup);border:1px solid var(--borde);border-radius:16px;padding:14px 16px;white-space:pre-wrap;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -176,6 +182,15 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
   <div class="adjs" id="adjs-chat"></div>
 </div>
 
+<div class="app" id="v-correo" hidden>
+  <div class="cab">
+    <button class="volver" type="button" id="b-volver3" aria-label="Volver">‹</button>
+    <div><b>Tu correo de hoy</b><small id="correo-sub"></small></div>
+  </div>
+  <div id="correo-lista" class="correo-lista"></div>
+  <a class="btn" id="b-gmail" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener" style="text-align:center;line-height:50px;text-decoration:none">Abrir Gmail</a>
+</div>
+
 <div class="app" id="v-familias" hidden style="height:100%">
   <div class="cab">
     <button class="volver" type="button" id="b-volver2" aria-label="Volver">‹</button>
@@ -204,7 +219,7 @@ async function srv(fn, ...args) {
   if (d.error) throw new Error(d.error);
   return d.r;
 }
-function ver(v) { ['login', 'inicio', 'chat', 'familias'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
+function ver(v) { ['login', 'inicio', 'chat', 'familias', 'correo'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
 
 function hora(t) { return new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
 function diaHora(t) {
@@ -247,7 +262,7 @@ function pintarHoy() {
   fam.forEach(t => items.push({ n: el('button', { class: 'tarea', type: 'button', onclick: () => $('a-familias').click() }, el('span', { class: 't' }, t), el('span', { class: 'chip c-fam' }, 'Familias')) }));
   if (h.correo && h.dia === hoyISO && (h.correo.importantes || h.correo.archivar)) {
     const t = h.correo.importantes ? (h.correo.importantes === 1 ? 'Mirar 1 correo importante' : 'Mirar ' + h.correo.importantes + ' correos importantes') : 'Decirme si archivo ' + h.correo.archivar + ' correos';
-    items.push({ n: el('button', { class: 'tarea', type: 'button', onclick: () => ver('chat') }, el('span', { class: 't' }, t), el('span', { class: 'chip c-correo' }, 'Correo')) });
+    items.push({ n: el('button', { class: 'tarea', type: 'button', onclick: verCorreo }, el('span', { class: 't' }, t), el('span', { class: 'chip c-correo' }, 'Correo')) });
   }
   items.sort((a, b) => a.hecho - b.hecho);
   const lista = $('t-lista');
@@ -259,6 +274,19 @@ function pintarHoy() {
   const man = h.dia === hoyISO ? (h.manana || []) : [];
   $('manana-wrap').hidden = !man.length;
   $('manana').replaceChildren(...man.map(cita));
+}
+// Solo el correo: lo importante de hoy (lo deja el repaso de las 8:00). Nada de Instagram ni de otras conversaciones.
+function verCorreo() {
+  const c = (DATOS.hoy || {}).correo || {};
+  const lista = $('correo-lista'), imp = c.lista || [];
+  $('correo-sub').textContent = imp.length ? (imp.length === 1 ? '1 correo importante' : imp.length + ' correos importantes') : 'Lo que te conté esta mañana';
+  if (imp.length) lista.replaceChildren(...imp.map(x => el('div', { class: 'correo-it' }, el('b', {}, x.asunto || '(sin asunto)'), el('span', {}, x.de || ''), x.que ? el('p', {}, x.que) : null)));
+  else {
+    const hoy = new Date().toDateString();
+    const m = [...DATOS.msgs].reverse().find(x => x.de === 'alma' && /tu correo/i.test(x.texto || '') && new Date(x.t).toDateString() === hoy);
+    lista.replaceChildren(el('div', { class: 'correo-txt' }, m ? String(m.texto || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '') : 'Hoy todavía no he repasado tu correo. Lo hago cada mañana a las 8:00.'));
+  }
+  ver('correo');
 }
 function contar() {
   const filas = [...$('t-lista').querySelectorAll('.tarea')].filter(n => n.querySelector('.tick, .chip'));
@@ -394,6 +422,7 @@ $('a-familias').onclick = () => {
   if (!m.src) m.src = '/?laura=' + encodeURIComponent(CLAVE || '') + '&dentro=1';
   ver('familias');
 };
+$('b-volver3').onclick = () => { ver('inicio'); pintarInicio(); };
 $('b-volver2').onclick = () => { ver('inicio'); pintarInicio(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 setInterval(() => { if (document.visibilityState === 'visible') leer(); }, 5000);
