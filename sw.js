@@ -1,6 +1,6 @@
 // Tu espacio ConectaTEA — funciona sin conexión.
 // La página se pide primero a internet (para que los cambios lleguen al momento) y, si no hay, se usa la guardada.
-const VERSION = 'ctea-v4';
+const VERSION = 'ctea-v5';
 const BASE = ['./', './manifest.webmanifest', './logo-blanco.png', './logo-completo.png', './logo-180.png', './logo-192.png', './logo-512.png',
   './fuentes/montserrat.css', './fuentes/montserrat-latin.woff2', './fuentes/montserrat-latin-ext.woff2'];
 
@@ -22,7 +22,8 @@ self.addEventListener('fetch', (e) => {
   // La página: primero internet, si no, la guardada (sin tener en cuenta el ?f=...).
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/'))) {
     // Si internet tarda más de 2,5 s, se abre la guardada (y la nueva queda lista para la próxima vez).
-    const red = fetch(req).then((r) => {
+    // Siempre pregunta a internet si hay versión nueva (sin quedarse con la del navegador).
+    const red = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((r) => {
       const copia = r.clone(); caches.open(VERSION).then((c) => c.put('./', copia)); return r;
     });
     e.respondWith(new Promise((ok) => {
