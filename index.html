@@ -247,6 +247,24 @@ html.dentro body,html.dentro body.con-barra{background:var(--fondo)}
 html.dentro #barra,html.dentro #instalar,html.dentro #v-laura>.cab{display:none!important}
 html.dentro body.con-barra .app,html.dentro .app{width:100%;max-width:460px;margin:0 auto;border:0;border-radius:0;min-height:0;padding:6px 16px 40px;background:var(--fondo)}
 html.dentro .etq-laura{color:var(--marca)}
+/* Entrada, permiso y preguntas: mismo estilo que la app de Laura (27/12/2026) */
+.hero,.onb-logo{background:linear-gradient(120deg,#0A777E 0%,#2E9C9A 55%,#EE8C73 115%)}
+.hero{border-radius:22px}
+.hero p{color:#fff}
+.onb-logo{border-radius:0 0 22px 22px}
+#v-login .btn,#v-consentir .btn,#v-onb .btn{border-radius:27px;font-weight:600}
+#v-login .codigo{border-radius:16px;font-weight:600}
+#v-consentir .cab h2,.onb-hola,.onb-tit,.onb-preg{color:var(--marca);font-weight:600}
+#v-consentir .tarjeta,#v-consentir .nota-laura{border-radius:18px}
+#v-consentir .nota-laura{background:var(--teja-pastel)}
+#v-consentir .nota-laura,#v-consentir .nota-laura .etq{color:var(--teja-txt)}
+.onb-bienv{background:var(--turq-pastel);color:var(--turq-pastel-txt);border-radius:6px 22px 22px 22px}
+.onb-firma{font-weight:600}
+.onb-barra i{background:linear-gradient(90deg,#0A777E,#2E9C9A 60%,#EE8C73)}
+.onb-pt{border-radius:18px;font-weight:500}
+.onb-pt.sig{background:var(--teja-pastel);border-color:transparent;color:var(--teja-txt)}
+.onb-pt.sig span{background:#fff;color:var(--teja-txt)}
+.onb-op{font-weight:500;border-radius:18px}
 </style>
 </head>
 <body>
@@ -257,7 +275,7 @@ html.dentro .etq-laura{color:var(--marca)}
   <!-- ENTRADA -->
   <section id="v-login" class="login" hidden>
     <div class="hero">
-      <img src="logo-completo.png" alt="ConectaTEA" width="640" height="293">
+      <img src="logo-blanco.png" alt="ConectaTEA">
       <p>Tu espacio. Todo lo que necesitas para ayudar a tu hijo.</p>
     </div>
     <form id="f-login" class="pila">
@@ -270,7 +288,7 @@ html.dentro .etq-laura{color:var(--marca)}
   </section>
 
   <section id="v-sinenlace" class="login" hidden>
-    <div class="hero"><img src="logo-completo.png" alt="ConectaTEA" width="640" height="293"></div>
+    <div class="hero"><img src="logo-blanco.png" alt="ConectaTEA"></div>
     <p class="pie" style="font-size:16px">Abre la app desde el enlace que te hemos mandado por WhatsApp.</p>
   </section>
 
@@ -1260,8 +1278,8 @@ document.addEventListener('visibilitychange', () => {
 // ── Sin conexión: guardar la app en el móvil ──
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-// ── Arranque ──
-(function(){
+// ── Arranque ── (se llama al final del todo, cuando las preguntas iniciales ya están cargadas)
+function arrancar(){
   $('r-fecha').value = hoyISO();
   // Si la app se queda abierta de un día para otro, que el registro no proponga la fecha de ayer.
   let diaCarga = hoyISO();
@@ -1277,7 +1295,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   if (!TOKEN){ mostrar('sinenlace'); return; }
   LLAVE = leerLlave();
   if (LLAVE) cargar(); else mostrar('login');
-})();
+}
 // ── Onboarding (preguntas iniciales) ──
 // Una pregunta por pantalla, por partes. Se guarda solo (en el móvil y en su carpeta) y no llega a Laura hasta «Enviar».
 const ONB_PARTES = [
@@ -1535,6 +1553,7 @@ async function onbEnviar(){
   }
 }
 function revisarOnb(){ if (DATOS && DATOS.onb && !DATOS.onb.enviado && $('v-onb').hidden){ onbIniciar(); return true; } return false; }
+arrancar();
 </script>
 </body>
 </html>
