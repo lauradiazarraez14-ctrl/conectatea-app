@@ -250,7 +250,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-a';
+const VERSION_APP = '2026-12-28-b';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -496,7 +496,7 @@ function verNegocio() {
   const v = n.ventas;
   if (v) {
     const conMeta = v.objetivoAnio > 0;
-    const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.mes.mes + ' por GHL'),
+    const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.mes.mes + (v.fuente === 'contabilidad' ? '' : ' por GHL')),
       el('div', { class: 'grande' }, eur(v.mes.eur), el('span', {}, ' · ' + (v.nuevasMes === 1 ? '1 familia nueva' : v.nuevasMes + ' familias nuevas'))));
     if (conMeta) { const b = el('div', { class: 'barra' }, el('i', {})); b.firstChild.style.width = Math.min(100, Math.round(100 * v.cobradoAnio / v.objetivoAnio)) + '%'; cab.append(el('small', {}, eur(v.cobradoAnio) + ' de ' + eur(v.objetivoAnio) + ' en ' + v.anio), b); }
     const meses = v.meses.map(m => Object.assign({ mostrar: m.eur >= 1000 ? Math.round(m.eur / 1000) + 'k' : m.eur }, m));
@@ -526,7 +526,7 @@ function verNegocio() {
       el('div', { class: 'embudo' }, ...ig.etapas.map(e => { const r = el('div', { class: 'paso' }, el('span', {}, e.nombre), el('div', { class: 'bar' }, el('i', {})), el('b', {}, String(e.n))); r.querySelector('i').style.width = Math.max(e.n ? 3 : 0, Math.round(100 * e.n / max)) + '%'; return r; })))));
   }
   if (!out.length) out.push(el('div', { class: 'nada' }, 'Estoy sacando tus números de GHL. En un rato los tienes aquí.'));
-  else out.push(el('p', { class: 'nota' }, 'Lo cobrado es solo lo que entra por GHL (web y PayPal). Si cobras algo por transferencia, eso no lo veo.'));
+  else out.push(el('p', { class: 'nota' }, v && v.fuente === 'contabilidad' ? 'Lo cobrado sale de tu CONTABILIDAD ' + v.anio + ' (con las transferencias que apuntamos los viernes).' : 'En 2026, lo cobrado es solo lo que entró por GHL. Desde enero lo saco de tu hoja de contabilidad, con las transferencias.'));
   $('neg-lista').replaceChildren(...out);
   ver('negocio');
 }
