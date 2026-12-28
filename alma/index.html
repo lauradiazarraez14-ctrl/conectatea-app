@@ -79,6 +79,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .lista{padding:6px 12px 10px}
 .tarea{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid #F0F4F4;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .tarea:last-child{border-bottom:0}
+.tarea.sevan{opacity:0;transform:translateX(24px);transition:opacity .4s,transform .4s}
 .tarea .t{flex:1;min-width:0;font-size:15px}
 .tarea .t small{display:block;color:var(--apoyo);font-size:12px}
 .tick{width:26px;height:26px;border-radius:50%;border:2px solid #3DB37A;flex:none;background:none;cursor:pointer;display:grid;place-items:center;color:#fff;padding:0}
@@ -288,7 +289,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-d';
+const VERSION_APP = '2026-12-28-e';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -341,14 +342,18 @@ function pintarHoy() {
   const h = DATOS.hoy || {}, f = DATOS.familias || {}, hoyISO = new Date().toLocaleDateString('sv-SE');
   // Tareas: lo que apunto yo o apuntas tú + lo que espera tu visto bueno + el correo
   const items = [];
-  (DATOS.recordatorios || []).filter(r => r.dia <= hoyISO).forEach(r => {
-    const fila = el('div', { class: 'tarea' + (r.hecho ? ' hecha' : '') });
-    const b = el('button', { class: 'tick', type: 'button', 'aria-label': (r.hecho ? 'Desmarcar: ' : 'Hecha: ') + r.texto });
+  // Las hechas no se enseñan (Laura no quiere verlas tachadas): al marcarla, la tarea se va.
+  (DATOS.recordatorios || []).filter(r => r.dia <= hoyISO && !r.hecho).forEach(r => {
+    const fila = el('div', { class: 'tarea' });
+    const b = el('button', { class: 'tick', type: 'button', 'aria-label': 'Hecha: ' + r.texto });
     b.innerHTML = TICK;
-    b.onclick = async () => { fila.classList.toggle('hecha'); r.hecho = r.hecho ? 0 : Date.now(); contar();
-      try { DATOS = await srv('almaHecho', CLAVE, LLAVE, r.id); pintarHoy(); } catch (e) {} };
-    fila.append(b, el('span', { class: 't' }, r.texto, r.dia < hoyISO && !r.hecho ? el('small', {}, 'Viene del ' + r.dia.split('-').reverse().slice(0, 2).join('/')) : null));
-    items.push({ n: fila, hecho: !!r.hecho });
+    b.onclick = async () => {
+      if (r.hecho) return;
+      r.hecho = Date.now(); fila.classList.add('hecha', 'sevan');
+      setTimeout(() => { fila.remove(); contar(); }, 450);
+      try { DATOS = await srv('almaHecho', CLAVE, LLAVE, r.id); setTimeout(pintarHoy, 500); } catch (e) {} };
+    fila.append(b, el('span', { class: 't' }, r.texto, r.dia < hoyISO ? el('small', {}, 'Viene del ' + r.dia.split('-').reverse().slice(0, 2).join('/')) : null));
+    items.push({ n: fila, hecho: false });
   });
   const fam = [];
   if (f.pautas) fam.push(f.pautas === 1 ? 'Revisar y publicar 1 pauta' : 'Revisar y publicar ' + f.pautas + ' pautas');
@@ -384,8 +389,10 @@ function verCorreo() {
   ver('correo');
 }
 function contar() {
-  const filas = [...$('t-lista').querySelectorAll('.tarea')].filter(n => n.querySelector('.tick, .chip'));
-  const hechas = filas.filter(n => n.classList.contains('hecha')).length, quedan = filas.length - hechas;
+  const quedan = [...$('t-lista').querySelectorAll('.tarea')].filter(n => n.querySelector('.tick, .chip') && !n.classList.contains('sevan')).length;
+  const hoyD = new Date().toDateString();
+  const hechas = (DATOS.recordatorios || []).filter(r => r.hecho && new Date(r.hecho).toDateString() === hoyD).length;
+  const filas = { length: quedan + hechas };
   $('t-resumen').textContent = !filas.length ? 'Hoy vas libre' : quedan === 0 ? '¡Todo hecho! Qué crack.' : (quedan === 1 ? 'Te queda 1' : 'Te quedan ' + quedan) + (hechas ? ' · llevas ' + hechas + (hechas === 1 ? ' hecha' : ' hechas') : '');
   $('t-barra').style.width = filas.length ? Math.round(100 * hechas / filas.length) + '%' : '0%';
 }
