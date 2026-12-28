@@ -291,7 +291,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-g';
+const VERSION_APP = '2026-12-28-h';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -621,8 +621,10 @@ function verNegocio() {
           el('div', { class: 'tarj-cab' }, el('small', {}, 'Hacienda por lo ganado en ' + v.anio + ' (IRPF, IVA y retenciones)'),
             el('div', { class: 'grande' }, eur(impuestos), el('span', {}, ' · ' + (v.cobradoAnio ? Math.round(100 * impuestos / v.cobradoAnio) : 0) + ' de cada 100 € que entran'))),
           el('div', { class: 'tarj-cuerpo' },
-            pend.length ? el('div', { class: 'aparta' }, 'Laura, ten apartados ', el('b', {}, eur(apartar)), ': ',
-              ...pend.map((p, i) => [i ? ' y ' : '', el('b', {}, eur(p.eur)), ' el ' + fecha(p.cuando) + ' (' + p.concepto.toLowerCase() + ')']).flat(), '. Ese dinero no es tuyo aunque esté en la cuenta.') : '',
+            pend.length ? el('div', { class: 'aparta' }, 'Próximos pagos a Hacienda (ahora no pagas nada):',
+              ...pend.map(p => { const [a, m] = p.cuando.split('-'); const mes = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+m - 1];
+                return el('div', {}, '· ', el('b', {}, eur(p.eur)), /renta/i.test(p.concepto) ? ' en junio de ' + a + ', la renta (aprox.)' : ' antes del 20 de ' + mes + ' (' + p.concepto.toLowerCase() + ')'); }),
+              el('div', {}, 'No gastes ese dinero aunque esté en la cuenta.')) : '',
             el('div', { class: 'movs' }, ...hac.lista.map(p => el('div', { class: 'mov' },
               el('span', { class: 'q' }, p.concepto + ' · ' + fecha(p.cuando), el('small', {}, p.dentro)),
               el('span', { class: 'v ' + (p.pagado ? 'g' : 't') }, p.pagado ? 'Pagado' : 'Pendiente'),
