@@ -174,6 +174,22 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .mov .v{font-size:11px;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .mov .v.g{background:var(--turq);color:var(--turq-txt)}.mov .v.t{background:var(--teja);color:var(--teja-txt)}
 .mov b{font-weight:600;white-space:nowrap}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.trio div{border-radius:14px;padding:10px 10px 9px}
+.trio b{display:block;font-size:17px;font-weight:600;line-height:1.2}
+.trio span{font-size:11.5px}
+.sub{font-size:12.5px;font-weight:600;color:var(--marca);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.4px}
+.coh{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.coh .f{display:flex;align-items:center;gap:10px;font-size:13px}
+.coh .f>span{width:34px;color:var(--apoyo)}
+.coh .f .bar{flex:1;height:18px;background:#F1F5F5;border-radius:6px;position:relative;overflow:hidden}
+.coh .f .bar i,.coh .f .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.coh .f .bar i{background:#BFDAD7}.coh .f .bar u{background:var(--marca)}
+.coh .f small{width:92px;text-align:right;font-size:12px;color:var(--apoyo)}
+.plan{background:#F4FAF9;border-radius:14px;padding:12px 14px;margin-top:12px}
+.plan p{margin:3px 0 0}
+.plan .big{font-size:20px;font-weight:600;color:var(--marca)}
+.barras.ben .col i{background:var(--marca)}.barras.ben .col.neg i{background:#EE8C73}
 </style>
 </head>
 <body>
@@ -272,7 +288,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-c';
+const VERSION_APP = '2026-12-28-d';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -512,6 +528,12 @@ function cobroMeses(v, detalle) {
     det.replaceChildren(
       el('h4', {}, 'Cobrado en ' + m.mes + ': ' + eur(m.eur), el('span', {}, ' · ' + (m.pagos === 1 ? '1 pago' : m.pagos + ' pagos'))),
       el('p', {}, eur(ghl) + ' por GHL · ' + eur(tr) + ' por transferencia'),
+      m.gastos != null ? el('div', { class: 'trio' },
+        el('div', { class: 'c-turq' }, el('b', {}, eur(m.eur)), el('span', {}, 'entra')),
+        el('div', { class: 'c-teja' }, el('b', {}, eur(m.gastos)), el('span', {}, 'gastos')),
+        el('div', { class: m.beneficio >= 0 ? 'c-amar' : 'c-teja' }, el('b', {}, eur(m.beneficio)), el('span', {}, 'te quedas'))) : '',
+      (m.enQue || []).length ? el('div', {}, el('p', { class: 'sub' }, 'En qué se fue'), el('div', { class: 'tipos' }, ...m.enQue.map(([p, e]) => el('div', { class: 'tipo' }, el('span', {}, p), el('b', {}, eur(e)))))) : '',
+      el('p', { class: 'sub' }, 'Qué entró'),
       filas.length ? el('div', { class: 'tipos' }, ...Object.entries(tipos).sort((a, b) => b[1].eur - a[1].eur).map(([t, x]) =>
         el('div', { class: 'tipo' }, el('span', {}, t, el('small', {}, ' · ' + x.n)), el('b', {}, eur(x.eur))))) : el('p', {}, 'Este mes no hay nada apuntado.'),
       el('div', { class: 'movs' }, ...filas.map(([d, t, c, e, via]) => el('div', { class: 'mov' },
@@ -532,6 +554,11 @@ function cobroMeses(v, detalle) {
     el('p', { class: 'toca' }, 'Toca un mes para ver qué entró'), det);
   elegir(v.meses.length - 1);
   return caja;
+}
+// Familias nuevas del año: con transferencias (cálculo de renovaciones); si no, las que pagaron por GHL.
+function nuevasDelAnio(v) {
+  const c = v.recurrencia && v.recurrencia[String(v.anio)];
+  return c ? c.cohortes.reduce((n, x) => n + x[1], 0) : v.nuevasAnio;
 }
 function verNegocio() {
   const n = DATOS.negocio || {}, out = [];
@@ -554,14 +581,53 @@ function verNegocio() {
   if (v) {
     const conMeta = v.objetivoAnio > 0;
     const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.anio + ' (GHL + transferencias)'),
-      el('div', { class: 'grande' }, eur(v.cobradoAnio), el('span', {}, ' · ' + v.nuevasAnio + ' familias nuevas')));
+      el('div', { class: 'grande' }, eur(v.cobradoAnio), el('span', {}, ' · ' + nuevasDelAnio(v) + ' familias nuevas')));
     if (conMeta) { const b = el('div', { class: 'barra' }, el('i', {})); b.firstChild.style.width = Math.min(100, Math.round(100 * v.cobradoAnio / v.objetivoAnio)) + '%'; cab.append(el('small', {}, eur(v.cobradoAnio) + ' de ' + eur(v.objetivoAnio)), b); }
     const ghlA = v.ghlAnio || 0;
     out.push(el('section', { class: 'tarj' }, cab, el('div', { class: 'tarj-cuerpo' },
       el('p', {}, el('b', {}, eur(ghlA)), ' por GHL · ', el('b', {}, eur(v.cobradoAnio - ghlA)), ' por transferencia'),
       cobroMeses(v, n.detalle),
-      el('p', {}, conMeta ? 'Para llegar a ' + eur(v.objetivoAnio) + ' hacen falta unos ' + eur(v.objetivoAnio / 12) + ' al mes.'
-                          : 'Para los ' + eur(v.objetivo2027) + ' de 2027: unos ' + eur(v.objetivo2027 / 12) + ' al mes, unas 17 familias.'))));
+      conMeta ? el('p', {}, 'Para llegar a ' + eur(v.objetivoAnio) + ' hacen falta unos ' + eur(v.objetivoAnio / 12) + ' al mes.') : '')));
+    if (v.gastosAnio != null) {
+      const ben = v.cobradoAnio - v.gastosAnio;
+      const bm = v.meses.map(m => Object.assign({ mostrar: Math.abs(m.beneficio) >= 1000 ? Math.round(m.beneficio / 1000) + 'k' : String(m.beneficio) }, m));
+      const caja = barras(bm, d => Math.max(0, d.beneficio || 0), d => d.mes, 0, false);
+      caja.classList.add('ben');
+      caja.querySelectorAll('.col').forEach((c, i) => { if ((bm[i].beneficio || 0) < 0) c.classList.add('neg'); });
+      out.push(el('section', { class: 'tarj' },
+        el('div', { class: 'tarj-cab' }, el('small', {}, 'Beneficio en ' + v.anio + ' (lo que te queda)'),
+          el('div', { class: 'grande' }, eur(ben), el('span', {}, ' · ' + (v.cobradoAnio ? Math.round(100 * ben / v.cobradoAnio) : 0) + ' de cada 100 €'))),
+        el('div', { class: 'tarj-cuerpo' },
+          el('p', {}, el('b', {}, eur(v.cobradoAnio)), ' entran · ', el('b', {}, eur(v.gastosAnio)), ' de gastos'),
+          caja,
+          el('p', {}, 'Toca un mes en la tarjeta de arriba para ver en qué se fue. Es antes de pagar el IRPF.'))));
+    }
+    const rc = v.recurrencia;
+    if (rc && rc['2026']) {
+      const ult = rc[String(v.anio)] && rc[String(v.anio)].terminadas >= 5 ? rc[String(v.anio)] : rc['2026'];
+      const coh = (rc[String(v.anio)] || rc['2026']).cohortes;
+      const pct = rc.pct || 0, pr = v.precios || { programa: 1500, renovacion: 1200 };
+      const base = v.objetivo2027 - (v.parkinsonAnio || 0);
+      const nuevas = (p) => Math.ceil(base / (pr.programa + pr.renovacion * p / 100));
+      const entraron = rc['2026'].cohortes.reduce((n, c) => n + c[1], 0);
+      const maxc = Math.max(...coh.map(c => c[1]), 1);
+      out.push(el('section', { class: 'tarj' },
+        el('div', { class: 'tarj-cab' }, el('small', {}, 'Renovaciones'),
+          el('div', { class: 'grande' }, pct + ' %', el('span', {}, ' · ' + ult.renovaron + ' de ' + ult.terminadas + ' familias renovaron'))),
+        el('div', { class: 'tarj-cuerpo' },
+          el('p', {}, 'De las que ya terminaron sus 3 meses, según el mes en que entraron:'),
+          el('div', { class: 'coh' }, ...coh.map(([mes, n, r]) => {
+            const f = el('div', { class: 'f' }, el('span', {}, mes), el('div', { class: 'bar' }, el('i', {}), el('u', {})),
+              el('small', {}, !n ? '—' : r == null ? n + ' · aún dentro' : r + ' de ' + n));
+            f.querySelector('i').style.width = Math.round(100 * n / maxc) + '%';
+            f.querySelector('u').style.width = Math.round(100 * (r || 0) / maxc) + '%';
+            return f; })),
+          el('div', { class: 'plan' },
+            el('p', {}, 'Para ' + eur(v.objetivo2027) + ' en 2027 necesitas unas'),
+            el('div', { class: 'big' }, Math.ceil(nuevas(pct) / 12) + ' familias nuevas al mes'),
+            el('p', {}, nuevas(pct) + ' en el año, si renuevan ' + pct + ' de cada 100. Si renovaran 50 de cada 100: ' + Math.ceil(nuevas(50) / 12) + ' al mes.'),
+            el('p', {}, 'En 2026 entraron ' + entraron + ' (unas ' + Math.round(entraron / 12) + ' al mes).')))));
+    }
     if ((v.aMedias || []).length) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
       el('h3', {}, 'Pagos que se quedaron a medias'), el('p', {}, 'Últimos 30 días. Quizá merece la pena escribirles.'),
       el('div', { class: 'medias' }, ...v.aMedias.map(x => el('div', { class: 'media' }, el('span', { class: 't' }, el('b', {}, x.nombre), el('small', {}, x.como + ' · ' + x.dia)), el('b', {}, eur(x.eur))))))));
@@ -583,7 +649,7 @@ function verNegocio() {
       el('div', { class: 'embudo' }, ...ig.etapas.map(e => { const r = el('div', { class: 'paso' }, el('span', {}, e.nombre), el('div', { class: 'bar' }, el('i', {})), el('b', {}, String(e.n))); r.querySelector('i').style.width = Math.max(e.n ? 3 : 0, Math.round(100 * e.n / max)) + '%'; return r; })))));
   }
   if (!out.length) out.push(el('div', { class: 'nada' }, 'Estoy sacando tus números de GHL. En un rato los tienes aquí.'));
-  else out.push(el('p', { class: 'nota' }, 'Lo cobrado sale de tu CONTABILIDAD ' + (v ? v.anio : '') + ': todo lo que entra, por GHL y por transferencia.'));
+  else out.push(el('p', { class: 'nota' }, 'Lo cobrado sale de tu CONTABILIDAD ' + (v ? v.anio : '') + ': todo lo que entra, por GHL y por transferencia. Los gastos, de ' + (v && v.fuenteGastos || 'tu contabilidad') + '.'));
   $('neg-lista').replaceChildren(...out);
   ver('negocio');
 }
