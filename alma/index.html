@@ -152,6 +152,28 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .media .t{flex:1}.media small{display:block;font-size:12px;opacity:.85}
 .media b{font-weight:600}
 .nota{font-size:12px;color:var(--apoyo);margin:2px 4px 0}
+.leyenda{display:flex;gap:14px;font-size:12px;color:var(--apoyo);margin-top:8px}
+.leyenda span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.barras.cobro .col{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.barras.cobro .col .pila{display:flex;flex-direction:column;width:100%;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:3px}
+.barras.cobro .col .pila u{display:block;text-decoration:none}
+.barras.cobro .col .pila .g{background:var(--marca)}.barras.cobro .col .pila .t{background:#EE8C73}
+.barras.cobro .col:not(.sel) .pila{opacity:.45}
+.barras.cobro .col.sel em{color:var(--marca);font-weight:700}
+.toca{font-size:12px;color:var(--apoyo);text-align:center;margin:6px 0 0}
+.mesdet{margin-top:12px;border-top:1px solid #E6EEEE;padding-top:12px}
+.mesdet h4{margin:0;font-size:15px;font-weight:600;color:var(--texto)}
+.mesdet h4 span{font-weight:400;color:var(--apoyo);font-size:13px}
+.tipos{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.tipo{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.tipo span{flex:1}.tipo small{color:var(--apoyo);font-size:12px}.tipo b{font-weight:600}
+.movs{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.mov{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #F1F5F5;font-size:13.5px}
+.mov .d{width:22px;color:var(--apoyo);font-size:12.5px;text-align:right}
+.mov .q{flex:1;min-width:0}.mov .q small{display:block;color:var(--apoyo);font-size:12px}
+.mov .v{font-size:11px;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.mov .v.g{background:var(--turq);color:var(--turq-txt)}.mov .v.t{background:var(--teja);color:var(--teja-txt)}
+.mov b{font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -250,7 +272,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-b';
+const VERSION_APP = '2026-12-28-c';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -459,7 +481,7 @@ $('f-tarea').onsubmit = async (e) => {
   catch (err) { $('t-nueva').value = t; $('b-tarea').hidden = false; DATOS.recordatorios = DATOS.recordatorios.filter(r => !String(r.id).startsWith('tmp')); pintarHoy(); }
 };
 // Negocio: lo deja el Mac cada hora (llamadas, cobros y tablero de Instagram de GHL) + números de familias, sin nombres.
-const eur = (n) => Math.round(n || 0).toLocaleString('es-ES') + ' €';
+const eur = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 function textoNegocio() {
   const l = ((DATOS.negocio || {}).llamadas);
   if (!l) return 'Tus números';
@@ -474,6 +496,41 @@ function barras(datos, valor, etiqueta, meta, ultima) {
     caja.append(c);
   });
   if (meta) { const m = el('div', { class: 'meta' }, el('span', {}, 'objetivo ' + meta)); m.style.bottom = (18 + Math.round(70 * meta / max)) + 'px'; caja.append(m); }
+  return caja;
+}
+// Cobrado: barras por mes (turquesa = GHL, melocotón = transferencia); al tocar un mes, qué entró.
+function cobroMeses(v, detalle) {
+  const caja = el('div', {}), det = el('div', { class: 'mesdet' });
+  const max = Math.max(...v.meses.map(m => m.eur), 1);
+  const bar = el('div', { class: 'barras cobro' });
+  const elegir = (i) => {
+    bar.querySelectorAll('.col').forEach((c, k) => c.classList.toggle('sel', k === i));
+    const m = v.meses[i], filas = (detalle || [])[i] || [];
+    const tipos = {};
+    filas.forEach(([, t, , e]) => { tipos[t] = tipos[t] || { n: 0, eur: 0 }; tipos[t].n++; tipos[t].eur += e; });
+    const ghl = m.ghl || 0, tr = m.eur - ghl;
+    det.replaceChildren(
+      el('h4', {}, 'Cobrado en ' + m.mes + ': ' + eur(m.eur), el('span', {}, ' · ' + (m.pagos === 1 ? '1 pago' : m.pagos + ' pagos'))),
+      el('p', {}, eur(ghl) + ' por GHL · ' + eur(tr) + ' por transferencia'),
+      filas.length ? el('div', { class: 'tipos' }, ...Object.entries(tipos).sort((a, b) => b[1].eur - a[1].eur).map(([t, x]) =>
+        el('div', { class: 'tipo' }, el('span', {}, t, el('small', {}, ' · ' + x.n)), el('b', {}, eur(x.eur))))) : el('p', {}, 'Este mes no hay nada apuntado.'),
+      el('div', { class: 'movs' }, ...filas.map(([d, t, c, e, via]) => el('div', { class: 'mov' },
+        el('span', { class: 'd' }, String(d)), el('span', { class: 'q' }, c, el('small', {}, t)),
+        el('span', { class: 'v ' + (via === 'GHL' ? 'g' : 't') }, via === 'GHL' ? 'GHL' : via === 'Transferencia' ? 'Transf.' : via),
+        el('b', {}, eur(e))))));
+  };
+  v.meses.forEach((m, i) => {
+    const ghl = m.ghl || 0, tr = Math.max(0, m.eur - ghl);
+    const pila = el('div', { class: 'pila' }, el('u', { class: 't' }), el('u', { class: 'g' }));
+    pila.children[0].style.height = Math.round(70 * tr / max) + 'px';
+    pila.children[1].style.height = Math.round(70 * ghl / max) + 'px';
+    const c = el('div', { class: 'col' }, el('b', {}, m.eur ? (m.eur >= 1000 ? Math.round(m.eur / 1000) + 'k' : String(m.eur)) : ''), pila, el('em', {}, m.mes));
+    c.onclick = () => elegir(i);
+    bar.append(c);
+  });
+  caja.append(bar, el('div', { class: 'leyenda' }, el('span', { style: '--c:var(--marca)' }, 'GHL'), el('span', { style: '--c:#EE8C73' }, 'Transferencia')),
+    el('p', { class: 'toca' }, 'Toca un mes para ver qué entró'), det);
+  elegir(v.meses.length - 1);
   return caja;
 }
 function verNegocio() {
@@ -496,13 +553,13 @@ function verNegocio() {
   const v = n.ventas;
   if (v) {
     const conMeta = v.objetivoAnio > 0;
-    const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.mes.mes + (v.fuente === 'contabilidad' ? '' : ' por GHL')),
-      el('div', { class: 'grande' }, eur(v.mes.eur), el('span', {}, ' · ' + (v.nuevasMes === 1 ? '1 familia nueva' : v.nuevasMes + ' familias nuevas'))));
-    if (conMeta) { const b = el('div', { class: 'barra' }, el('i', {})); b.firstChild.style.width = Math.min(100, Math.round(100 * v.cobradoAnio / v.objetivoAnio)) + '%'; cab.append(el('small', {}, eur(v.cobradoAnio) + ' de ' + eur(v.objetivoAnio) + ' en ' + v.anio), b); }
-    const meses = v.meses.map(m => Object.assign({ mostrar: m.eur >= 1000 ? Math.round(m.eur / 1000) + 'k' : m.eur }, m));
+    const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.anio + ' (GHL + transferencias)'),
+      el('div', { class: 'grande' }, eur(v.cobradoAnio), el('span', {}, ' · ' + v.nuevasAnio + ' familias nuevas')));
+    if (conMeta) { const b = el('div', { class: 'barra' }, el('i', {})); b.firstChild.style.width = Math.min(100, Math.round(100 * v.cobradoAnio / v.objetivoAnio)) + '%'; cab.append(el('small', {}, eur(v.cobradoAnio) + ' de ' + eur(v.objetivoAnio)), b); }
+    const ghlA = v.ghlAnio || 0;
     out.push(el('section', { class: 'tarj' }, cab, el('div', { class: 'tarj-cuerpo' },
-      el('p', {}, 'En ' + v.anio + ': ', el('b', {}, eur(v.cobradoAnio)), ' · ' + v.nuevasAnio + ' familias nuevas'),
-      barras(meses, d => d.eur, d => d.mes, 0, true),
+      el('p', {}, el('b', {}, eur(ghlA)), ' por GHL · ', el('b', {}, eur(v.cobradoAnio - ghlA)), ' por transferencia'),
+      cobroMeses(v, n.detalle),
       el('p', {}, conMeta ? 'Para llegar a ' + eur(v.objetivoAnio) + ' hacen falta unos ' + eur(v.objetivoAnio / 12) + ' al mes.'
                           : 'Para los ' + eur(v.objetivo2027) + ' de 2027: unos ' + eur(v.objetivo2027 / 12) + ' al mes, unas 17 familias.'))));
     if ((v.aMedias || []).length) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
@@ -526,7 +583,7 @@ function verNegocio() {
       el('div', { class: 'embudo' }, ...ig.etapas.map(e => { const r = el('div', { class: 'paso' }, el('span', {}, e.nombre), el('div', { class: 'bar' }, el('i', {})), el('b', {}, String(e.n))); r.querySelector('i').style.width = Math.max(e.n ? 3 : 0, Math.round(100 * e.n / max)) + '%'; return r; })))));
   }
   if (!out.length) out.push(el('div', { class: 'nada' }, 'Estoy sacando tus números de GHL. En un rato los tienes aquí.'));
-  else out.push(el('p', { class: 'nota' }, v && v.fuente === 'contabilidad' ? 'Lo cobrado sale de tu CONTABILIDAD ' + v.anio + ' (con las transferencias que apuntamos los viernes).' : 'En 2026, lo cobrado es solo lo que entró por GHL. Desde enero lo saco de tu hoja de contabilidad, con las transferencias.'));
+  else out.push(el('p', { class: 'nota' }, 'Lo cobrado sale de tu CONTABILIDAD ' + (v ? v.anio : '') + ': todo lo que entra, por GHL y por transferencia.'));
   $('neg-lista').replaceChildren(...out);
   ver('negocio');
 }
