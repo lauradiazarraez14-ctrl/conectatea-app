@@ -114,6 +114,44 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .correo-it span{display:block;font-size:13px;color:var(--apoyo);margin-top:2px}
 .correo-it p{margin:6px 0 0;font-size:14px}
 .correo-txt{background:var(--sup);border:1px solid var(--borde);border-radius:16px;padding:14px 16px;white-space:pre-wrap;font-size:14.5px}
+/* Negocio */
+.neg-lista{display:flex;flex-direction:column;gap:14px;padding:16px 0 8px}
+.tarj{background:var(--sup);border:1px solid var(--borde);border-radius:22px;overflow:hidden}
+.tarj-cab{background:linear-gradient(120deg,#0A777E 0%,#2E9C9A 55%,#EE8C73 130%);color:#fff;padding:16px 18px 14px}
+.tarj-cab small{font-size:12.5px;opacity:.92;display:block}
+.tarj-cab .grande{font-size:34px;font-weight:600;line-height:1.1;margin:4px 0 2px;letter-spacing:-.5px}
+.tarj-cab .grande span{font-size:15px;font-weight:400;opacity:.92;letter-spacing:0}
+.tarj-cuerpo{padding:14px 16px 16px}
+.tarj h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--marca)}
+.tarj p{margin:4px 0 0;font-size:13.5px;color:var(--apoyo)}
+.tarj p b{color:var(--texto);font-weight:600}
+.barras{display:flex;align-items:flex-end;gap:6px;height:92px;position:relative;margin-top:10px}
+.barras .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.barras .col i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#BFDAD7;min-height:3px}
+.barras .col.ya i{background:var(--marca)}
+.barras .col em{font-style:normal;font-size:10.5px;color:var(--apoyo);white-space:nowrap}
+.barras .col b{font-size:11.5px;font-weight:600;color:var(--turq-txt)}
+.meta{position:absolute;left:0;right:0;border-top:1.5px dashed #EE8C73}
+.meta span{position:absolute;right:0;top:-17px;font-size:10.5px;color:#B4532F;background:var(--sup);padding:0 3px}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.cifra{border-radius:16px;padding:12px 14px}
+.cifra b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+.cifra span{font-size:12.5px}
+.c-turq{background:var(--turq);color:var(--turq-txt)}
+.c-teja{background:var(--teja);color:var(--teja-txt)}
+.c-amar{background:#FFF0C7;color:#6B4C00}
+.c-gris{background:#F1F5F5;color:var(--apoyo)}
+.embudo{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.paso{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.paso span{width:148px;flex:none;font-size:13px;white-space:nowrap}
+.paso .bar{flex:1;height:22px;background:#F1F5F5;border-radius:8px;overflow:hidden}
+.paso .bar i{display:block;height:100%;background:var(--turq);border-radius:8px}
+.paso b{width:34px;text-align:right;font-weight:600}
+.medias{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.media{display:flex;align-items:center;gap:10px;background:var(--teja);color:var(--teja-txt);border-radius:14px;padding:10px 12px;font-size:14px}
+.media .t{flex:1}.media small{display:block;font-size:12px;opacity:.85}
+.media b{font-weight:600}
+.nota{font-size:12px;color:var(--apoyo);margin:2px 4px 0}
 </style>
 </head>
 <body>
@@ -191,6 +229,14 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
   <a class="btn" id="b-gmail" href="message://" style="text-align:center;line-height:50px;text-decoration:none">Abrir Mail</a>
 </div>
 
+<div class="app" id="v-negocio" hidden>
+  <div class="cab">
+    <button class="volver" type="button" id="b-volver4" aria-label="Volver">‹</button>
+    <div><b>Tu negocio</b><small id="neg-sub"></small></div>
+  </div>
+  <div id="neg-lista" class="neg-lista"></div>
+</div>
+
 <div class="app" id="v-familias" hidden style="height:100%">
   <div class="cab">
     <button class="volver" type="button" id="b-volver2" aria-label="Volver">‹</button>
@@ -204,7 +250,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-20-c';
+const VERSION_APP = '2026-12-28-a';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -230,7 +276,7 @@ async function srv(fn, ...args) {
   if (d.error) throw new Error(d.error);
   return d.r;
 }
-function ver(v) { ['login', 'inicio', 'chat', 'familias', 'correo'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
+function ver(v) { ['login', 'inicio', 'chat', 'familias', 'correo', 'negocio'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
 
 function hora(t) { return new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
 function diaHora(t) {
@@ -324,6 +370,7 @@ function pintarInicio() {
     a.style.color = 'var(--marca)'; a.onclick = (e) => { e.preventDefault(); ver('chat'); };
     $('estado').append(a);
   }
+  $('neg-txt').textContent = textoNegocio();
   pintarHoy();
 }
 let ultimoN = -1;
@@ -411,7 +458,80 @@ $('f-tarea').onsubmit = async (e) => {
   try { DATOS = await srv('almaTarea', CLAVE, LLAVE, t); pintarHoy(); }
   catch (err) { $('t-nueva').value = t; $('b-tarea').hidden = false; DATOS.recordatorios = DATOS.recordatorios.filter(r => !String(r.id).startsWith('tmp')); pintarHoy(); }
 };
-$('b-negocio').onclick = () => { $('neg-txt').textContent = 'Lo estoy montando'; };
+// Negocio: lo deja el Mac cada hora (llamadas, cobros y tablero de Instagram de GHL) + números de familias, sin nombres.
+const eur = (n) => Math.round(n || 0).toLocaleString('es-ES') + ' €';
+function textoNegocio() {
+  const l = ((DATOS.negocio || {}).llamadas);
+  if (!l) return 'Tus números';
+  return l.semana === 1 ? '1 llamada esta semana' : l.semana + ' llamadas esta semana';
+}
+function barras(datos, valor, etiqueta, meta, ultima) {
+  const max = Math.max(meta || 0, ...datos.map(valor), 1);
+  const caja = el('div', { class: 'barras' });
+  datos.forEach((d, i) => {
+    const c = el('div', { class: 'col' + (i === datos.length - 1 && ultima ? ' ya' : '') }, el('b', {}, valor(d) ? String(d.mostrar || valor(d)) : ''), el('i', {}), el('em', {}, etiqueta(d)));
+    c.querySelector('i').style.height = Math.round(70 * valor(d) / max) + 'px';
+    caja.append(c);
+  });
+  if (meta) { const m = el('div', { class: 'meta' }, el('span', {}, 'objetivo ' + meta)); m.style.bottom = (18 + Math.round(70 * meta / max)) + 'px'; caja.append(m); }
+  return caja;
+}
+function verNegocio() {
+  const n = DATOS.negocio || {}, out = [];
+  $('neg-sub').textContent = n.actualizado ? 'Actualizado a las ' + hora(n.actualizado) : 'Lo estoy preparando';
+  const l = n.llamadas;
+  if (l) {
+    const [o1, o2] = l.objetivo || [10, 12];
+    const orig = Object.entries(l.origen30 || {}).map(([k, v]) => v + ' de ' + k).join(', ');
+    out.push(el('section', { class: 'tarj' },
+      el('div', { class: 'tarj-cab' }, el('small', {}, 'Llamadas de valoración esta semana'),
+        el('div', { class: 'grande' }, String(l.semana), el('span', {}, ' de ' + o1 + '-' + o2)),
+        el('div', { class: 'barra' }, el('i', {}))),
+      el('div', { class: 'tarj-cuerpo' },
+        el('p', {}, el('b', {}, String(l.proximas)), l.proximas === 1 ? ' agendada en los próximos 7 días' : ' agendadas en los próximos 7 días'),
+        barras(l.semanas, d => d.n, d => d.etiqueta, o1, true),
+        el('p', {}, 'Últimos 30 días: ' + (orig || 'ninguna') + (l.canceladas30 ? ' · ' + l.canceladas30 + ' canceladas' : '') + (l.noshow30 ? ' · ' + l.noshow30 + ' no se presentaron' : '')))));
+    out[out.length - 1].querySelector('.tarj-cab .barra i').style.width = Math.min(100, Math.round(100 * l.semana / o1)) + '%';
+  }
+  const v = n.ventas;
+  if (v) {
+    const conMeta = v.objetivoAnio > 0;
+    const cab = el('div', { class: 'tarj-cab' }, el('small', {}, 'Cobrado en ' + v.mes.mes + ' por GHL'),
+      el('div', { class: 'grande' }, eur(v.mes.eur), el('span', {}, ' · ' + (v.nuevasMes === 1 ? '1 familia nueva' : v.nuevasMes + ' familias nuevas'))));
+    if (conMeta) { const b = el('div', { class: 'barra' }, el('i', {})); b.firstChild.style.width = Math.min(100, Math.round(100 * v.cobradoAnio / v.objetivoAnio)) + '%'; cab.append(el('small', {}, eur(v.cobradoAnio) + ' de ' + eur(v.objetivoAnio) + ' en ' + v.anio), b); }
+    const meses = v.meses.map(m => Object.assign({ mostrar: m.eur >= 1000 ? Math.round(m.eur / 1000) + 'k' : m.eur }, m));
+    out.push(el('section', { class: 'tarj' }, cab, el('div', { class: 'tarj-cuerpo' },
+      el('p', {}, 'En ' + v.anio + ': ', el('b', {}, eur(v.cobradoAnio)), ' · ' + v.nuevasAnio + ' familias nuevas'),
+      barras(meses, d => d.eur, d => d.mes, 0, true),
+      el('p', {}, conMeta ? 'Para llegar a ' + eur(v.objetivoAnio) + ' hacen falta unos ' + eur(v.objetivoAnio / 12) + ' al mes.'
+                          : 'Para los ' + eur(v.objetivo2027) + ' de 2027: unos ' + eur(v.objetivo2027 / 12) + ' al mes, unas 17 familias.'))));
+    if ((v.aMedias || []).length) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
+      el('h3', {}, 'Pagos que se quedaron a medias'), el('p', {}, 'Últimos 30 días. Quizá merece la pena escribirles.'),
+      el('div', { class: 'medias' }, ...v.aMedias.map(x => el('div', { class: 'media' }, el('span', { class: 't' }, el('b', {}, x.nombre), el('small', {}, x.como + ' · ' + x.dia)), el('b', {}, eur(x.eur))))))));
+  }
+  const f = n.familias;
+  if (f) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
+    el('h3', {}, 'Familias en el programa'),
+    el('div', { class: 'cifras' },
+      el('div', { class: 'cifra c-turq' }, el('b', {}, String(f.activas)), el('span', {}, 'en el programa')),
+      el('div', { class: 'cifra c-turq' }, el('b', {}, String(f.aldia)), el('span', {}, 'con registros esta semana')),
+      el('div', { class: 'cifra c-teja' }, el('b', {}, String(f.empujon)), el('span', {}, 'necesitan un empujoncito')),
+      el('div', { class: 'cifra c-amar' }, el('b', {}, String((f.empieza || 0) + (f.espera || 0))), el('span', {}, 'empezando o semana empezando'))))));
+  const ig = n.instagram;
+  if (ig) {
+    const max = Math.max(...ig.etapas.map(e => e.n), 1);
+    out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
+      el('h3', {}, 'Conversaciones de Instagram'),
+      el('p', {}, el('b', {}, String(ig.nuevas7)), ' nuevas esta semana · ' + ig.total + ' en el tablero'),
+      el('div', { class: 'embudo' }, ...ig.etapas.map(e => { const r = el('div', { class: 'paso' }, el('span', {}, e.nombre), el('div', { class: 'bar' }, el('i', {})), el('b', {}, String(e.n))); r.querySelector('i').style.width = Math.max(e.n ? 3 : 0, Math.round(100 * e.n / max)) + '%'; return r; })))));
+  }
+  if (!out.length) out.push(el('div', { class: 'nada' }, 'Estoy sacando tus números de GHL. En un rato los tienes aquí.'));
+  else out.push(el('p', { class: 'nota' }, 'Lo cobrado es solo lo que entra por GHL (web y PayPal). Si cobras algo por transferencia, eso no lo veo.'));
+  $('neg-lista').replaceChildren(...out);
+  ver('negocio');
+}
+$('b-negocio').onclick = verNegocio;
+$('b-volver4').onclick = () => { ver('inicio'); pintarInicio(); };
 
 $('f-login').addEventListener('submit', async (e) => {
   e.preventDefault(); $('login-err').hidden = true; $('b-entrar').disabled = true;
