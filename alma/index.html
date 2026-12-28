@@ -179,6 +179,8 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .trio div{border-radius:14px;padding:10px 10px 9px}
 .trio b{display:block;font-size:17px;font-weight:600;line-height:1.2}
 .trio span{font-size:11.5px}
+.trio.cuatro{grid-template-columns:repeat(4,1fr);gap:6px}.trio.cuatro div{padding:9px 7px 8px}.trio.cuatro b{font-size:15px}
+.aparta{background:#FFF0C7;color:#6B4C00;border-radius:14px;padding:11px 13px;margin:10px 0 4px;font-size:14px;line-height:1.45}
 .sub{font-size:12.5px;font-weight:600;color:var(--marca);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.4px}
 .coh{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .coh .f{display:flex;align-items:center;gap:10px;font-size:13px}
@@ -289,7 +291,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-f';
+const VERSION_APP = '2026-12-28-g';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -535,9 +537,10 @@ function cobroMeses(v, detalle) {
     det.replaceChildren(
       el('h4', {}, 'Cobrado en ' + m.mes + ': ' + eur(m.eur), el('span', {}, ' · ' + (m.pagos === 1 ? '1 pago' : m.pagos + ' pagos'))),
       el('p', {}, eur(ghl) + ' por GHL · ' + eur(tr) + ' por transferencia'),
-      m.gastos != null ? el('div', { class: 'trio' },
+      m.gastos != null ? el('div', { class: m.hacienda ? 'trio cuatro' : 'trio' },
         el('div', { class: 'c-turq' }, el('b', {}, eur(m.eur)), el('span', {}, 'entra')),
         el('div', { class: 'c-teja' }, el('b', {}, eur(m.gastos)), el('span', {}, 'gastos')),
+        m.hacienda ? el('div', { class: 'c-teja' }, el('b', {}, eur(m.hacienda)), el('span', {}, 'Hacienda')) : '',
         el('div', { class: m.beneficio >= 0 ? 'c-amar' : 'c-teja' }, el('b', {}, eur(m.beneficio)), el('span', {}, 'te quedas'))) : '',
       (m.enQue || []).length ? el('div', {}, el('p', { class: 'sub' }, 'En qué se fue'), el('div', { class: 'tipos' }, ...m.enQue.map(([p, e, dentro]) => el('div', { class: 'tipo gasto' }, el('span', {}, p, dentro && dentro !== p + ' ' + eur(e) ? el('small', { class: 'dentro' }, dentro) : null), el('b', {}, eur(e)))))) : '',
       el('p', { class: 'sub' }, 'Qué entró'),
@@ -596,18 +599,36 @@ function verNegocio() {
       cobroMeses(v, n.detalle),
       conMeta ? el('p', {}, 'Para llegar a ' + eur(v.objetivoAnio) + ' hacen falta unos ' + eur(v.objetivoAnio / 12) + ' al mes.') : '')));
     if (v.gastosAnio != null) {
-      const ben = v.cobradoAnio - v.gastosAnio;
+      const hac = v.hacienda || null, impuestos = hac ? hac.total : 0;
+      const ben = v.cobradoAnio - v.gastosAnio - impuestos;
       const bm = v.meses.map(m => Object.assign({ mostrar: Math.abs(m.beneficio) >= 1000 ? Math.round(m.beneficio / 1000) + 'k' : String(m.beneficio) }, m));
       const caja = barras(bm, d => Math.max(0, d.beneficio || 0), d => d.mes, 0, false);
       caja.classList.add('ben');
       caja.querySelectorAll('.col').forEach((c, i) => { if ((bm[i].beneficio || 0) < 0) c.classList.add('neg'); });
       out.push(el('section', { class: 'tarj' },
-        el('div', { class: 'tarj-cab' }, el('small', {}, 'Beneficio en ' + v.anio + ' (lo que te queda)'),
+        el('div', { class: 'tarj-cab' }, el('small', {}, 'Beneficio en ' + v.anio + (hac ? ' (lo que te queda de verdad)' : ' (lo que te queda)')),
           el('div', { class: 'grande' }, eur(ben), el('span', {}, ' · ' + (v.cobradoAnio ? Math.round(100 * ben / v.cobradoAnio) : 0) + ' de cada 100 €'))),
         el('div', { class: 'tarj-cuerpo' },
-          el('p', {}, el('b', {}, eur(v.cobradoAnio)), ' entran · ', el('b', {}, eur(v.gastosAnio)), ' de gastos'),
+          el('p', {}, el('b', {}, eur(v.cobradoAnio)), ' entran · ', el('b', {}, eur(v.gastosAnio)), ' de gastos', hac ? ' · ' : '', hac ? el('b', {}, eur(impuestos)) : '', hac ? ' de Hacienda' : ''),
+          hac ? el('p', {}, 'Antes de impuestos serían ' + eur(v.cobradoAnio - v.gastosAnio) + '.') : '',
           caja,
-          el('p', {}, 'Toca un mes en la tarjeta de arriba para ver en qué se fue. Es antes de pagar el IRPF.'))));
+          el('p', {}, hac ? 'Cada mes es lo que te quedó en la cuenta: los meses en que pagas a Hacienda bajan. Toca un mes en la tarjeta de arriba para ver en qué se fue.' : 'Toca un mes en la tarjeta de arriba para ver en qué se fue. Es antes de pagar el IRPF.'))));
+      if (hac && hac.lista && hac.lista.length) {
+        const fecha = (f) => { const [a, m, d] = f.split('-'); return d + '/' + m + '/' + a.slice(2); };
+        const pend = hac.pendientes || [];
+        const apartar = pend.reduce((n, p) => n + p.eur, 0);
+        out.push(el('section', { class: 'tarj' },
+          el('div', { class: 'tarj-cab' }, el('small', {}, 'Hacienda por lo ganado en ' + v.anio + ' (IRPF, IVA y retenciones)'),
+            el('div', { class: 'grande' }, eur(impuestos), el('span', {}, ' · ' + (v.cobradoAnio ? Math.round(100 * impuestos / v.cobradoAnio) : 0) + ' de cada 100 € que entran'))),
+          el('div', { class: 'tarj-cuerpo' },
+            pend.length ? el('div', { class: 'aparta' }, 'Laura, ten apartados ', el('b', {}, eur(apartar)), ': ',
+              ...pend.map((p, i) => [i ? ' y ' : '', el('b', {}, eur(p.eur)), ' el ' + fecha(p.cuando) + ' (' + p.concepto.toLowerCase() + ')']).flat(), '. Ese dinero no es tuyo aunque esté en la cuenta.') : '',
+            el('div', { class: 'movs' }, ...hac.lista.map(p => el('div', { class: 'mov' },
+              el('span', { class: 'q' }, p.concepto + ' · ' + fecha(p.cuando), el('small', {}, p.dentro)),
+              el('span', { class: 'v ' + (p.pagado ? 'g' : 't') }, p.pagado ? 'Pagado' : 'Pendiente'),
+              el('b', {}, eur(p.eur))))),
+            el('p', {}, 'Cifras del informe de Noelia. La renta es una estimación mía y cambiará con lo que entre en diciembre.'))));
+      }
     }
     const rc = v.recurrencia;
     if (rc && rc['2026']) {
