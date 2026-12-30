@@ -308,6 +308,8 @@ html.dentro .etq-laura{color:var(--marca)}
           <span><b>Acepto</b> que ConectaTEA trate la información sobre el diagnóstico, el desarrollo y el día a día de <span class="c-nino"></span> (lo que la ley llama «datos de salud») para el acompañamiento y el uso de esta app.</span></label>
         <label class="tarjeta fila" style="cursor:pointer;align-items:flex-start"><input type="checkbox" id="c-grab-ind" style="width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--marca)">
           <span>Autorizo que se graben mis <b>sesiones individuales</b> para poder volver a verlas. <span style="color:var(--tenue)">(Voluntario)</span></span></label>
+        <label class="tarjeta fila" style="cursor:pointer;align-items:flex-start"><input type="checkbox" id="c-img" style="width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--marca)">
+          <span>Autorizo que ConectaTEA use fragmentos de las sesiones en las que salgo, con mi <b>imagen y mi voz</b>, en testimonios, redes sociales y su web. Nunca se mostrará la cara ni el nombre de <span class="c-nino"></span> sin pedirme permiso aparte. <span style="color:var(--tenue)">(Voluntario)</span></span></label>
         <div class="nota-laura" style="margin:0"><div class="etq etq-laura">Sesiones grupales</div>
           <p>Las sesiones grupales <b>se graban siempre</b> y se suben a la Escuela, que solo ven las familias del programa, para que podáis verlas cuando os venga bien. Si prefieres no salir, entra con la cámara apagada: puedes participar igual por el chat.</p></div>
         <p class="error" id="cons-error" hidden></p>
@@ -627,7 +629,33 @@ async function cargar(){
   }
   pintar(); pintarInstalar();
   if (!yaVisible) mostrar('inicio');
-  revisarOnb();
+  if (!revisarOnb() && DATOS.imagen === '' && !PREG_IMAGEN){ PREG_IMAGEN = true; pedirImagen(); }
+}
+
+// ── Permiso de imagen y voz (voluntario). A las familias que ya estaban se les pregunta una vez. ──
+let PREG_IMAGEN = false;
+function pedirImagen(){
+  $('visor-tit').textContent = 'Una pregunta rápida';
+  const err = el('p', {class:'error', hidden:''});
+  const responder = async (si, b) => {
+    b.disabled = true; err.hidden = true;
+    try {
+      await srv('imagen', TOKEN, LLAVE, si);
+      DATOS.imagen = si ? 'si' : 'no'; local('ctea_datos_' + TOKEN, DATOS);
+      $('visor-cont').replaceChildren(el('p', {}, si ? '¡Gracias! Queda guardado.' : 'Entendido, no usaremos nada tuyo. Queda guardado.'),
+        el('p', {class:'pie', style:'text-align:left'}, 'Puedes cambiarlo cuando quieras en «Privacidad», abajo en Mi semana.'));
+      setTimeout(() => { $('visor').hidden = true; }, 2500);
+    } catch(e){ if (!sinAcceso(e)){ err.textContent = sinRed(e) ? 'Necesitas conexión. Prueba cuando tengas cobertura.' : 'No se ha podido guardar. Prueba otra vez.'; err.hidden = false; b.disabled = false; } }
+  };
+  const si = el('button', {class:'btn btn-prim', type:'button'}, 'Sí, lo autorizo');
+  const no = el('button', {class:'btn btn-sec', type:'button', style:'margin-top:10px'}, 'Prefiero que no');
+  si.onclick = () => responder(true, si); no.onclick = () => responder(false, no);
+  $('visor-cont').replaceChildren(
+    el('p', {}, 'A veces comparto fragmentos de las sesiones (por ejemplo, una mamá contando un avance) como testimonio en redes o en la web. Así otras familias ven que se puede.'),
+    el('p', {}, '¿Me autorizas a usar fragmentos en los que sales tú, con tu imagen y tu voz? La cara y el nombre de tu hijo no saldrán nunca sin pedirte permiso aparte.'),
+    el('p', {class:'pie', style:'text-align:left'}, 'Es voluntario: el programa es igual digas lo que digas, y puedes cambiarlo cuando quieras.'),
+    err, si, no);
+  $('visor').hidden = false;
 }
 
 // ── Pintar ──
@@ -805,11 +833,18 @@ const PRIVACIDAD = `<p>Esta app es solo tuya. Aquí está lo de tu hijo: tu regi
 <p><b>Quién es responsable:</b> Laura Díaz Arráez (ConectaTEA).</p>
 <p><b>Para qué se usa lo que escribes:</b> solo para acompañarte a ti y a tu hijo en el programa. Nunca se vende ni se cede a nadie.</p>
 <p><b>Con qué permiso:</b> con el permiso que nos diste al entrar en la app para tratar la información sobre el diagnóstico y el desarrollo de tu hijo, y porque los necesitamos para darte el servicio que has contratado.</p>
-<p><b>Dónde se guarda:</b> en Google Workspace (Google), en servidores protegidos y con acuerdo de protección de datos que cumple el RGPD. Esta app no usa cookies de publicidad ni de seguimiento. Lo que escribes sin conexión se queda en tu móvil hasta que se envía.</p>
+<p><b>Dónde se guarda:</b> en servidores protegidos y con acuerdo de protección de datos que cumple el RGPD. Esta app no usa cookies de publicidad ni de seguimiento. Lo que escribes sin conexión se queda en tu móvil hasta que se envía.</p>
 <p><b>Cuánto tiempo:</b> solo mientras estés en el programa. Al terminar, en el mes siguiente se borra todo. Si quieres guardarte algo, pídenos una copia antes.</p>
 <p><b>Tus derechos:</b> puedes ver, corregir o borrar tus datos y los de tu hijo, o retirar tu permiso, cuando quieras. Escríbenos a laura@familiasconectatea.com. Si no te respondemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
 <p><b>Un consejo:</b> tu enlace y tu código son como una llave. No los compartas. Si cambias de móvil o crees que alguien los tiene, avísanos y te damos unos nuevos.</p>`;
-$('b-privacidad').onclick = () => { $('visor-tit').textContent = 'Tu privacidad'; const d = el('div', {class:'doc'}); d.innerHTML = PRIVACIDAD; $('visor-cont').replaceChildren(d); $('visor').hidden = false; };
+$('b-privacidad').onclick = () => {
+  $('visor-tit').textContent = 'Tu privacidad'; const d = el('div', {class:'doc'}); d.innerHTML = PRIVACIDAD;
+  const est = DATOS && DATOS.imagen === 'si' ? 'sí lo has autorizado' : DATOS && DATOS.imagen === 'no' ? 'no lo has autorizado' : 'aún no nos has contestado';
+  const cambiar = el('button', {class:'btn btn-sec', type:'button', style:'margin-top:8px'}, 'Cambiar mi respuesta');
+  cambiar.onclick = pedirImagen;
+  $('visor-cont').replaceChildren(d, el('p', {}, el('b', {}, 'Tu imagen y tu voz en testimonios y redes: '), est + '.'), cambiar);
+  $('visor').hidden = false;
+};
 $('b-ver-registro').onclick = async () => {
   $('visor-tit').textContent = 'Tu registro'; $('visor-cont').replaceChildren(el('div', {class:'cargando'}, 'Abriendo…'));
   $('visor').hidden = false;
@@ -911,16 +946,17 @@ $('f-consentir').onsubmit = async (e) => {
   e.preventDefault();
   if (!$('c-salud').checked) return;
   const b = $('b-aceptar'); b.disabled = true; $('cons-error').hidden = true;
-  try { await srv('aceptar', TOKEN, LLAVE, { ind: $('c-grab-ind').checked }); await cargar(); }
+  try { await srv('aceptar', TOKEN, LLAVE, { ind: $('c-grab-ind').checked, img: $('c-img').checked }); await cargar(); }
   catch(err){ if (!sinAcceso(err)){ $('cons-error').textContent = sinRed(err) ? 'Necesitas conexión para aceptar. Prueba cuando tengas cobertura.' : 'No se ha podido guardar. Prueba otra vez.'; $('cons-error').hidden = false; b.disabled = false; } }
 };
 const LEGAL = `<p><b>Responsable.</b> Laura Díaz Arráez, NIF 47088808B, C/ Dalmau 23, Ático 1ª, 08922 Santa Coloma de Gramenet (Barcelona). Contacto: laura@familiasconectatea.com.</p>
 <p><b>Qué datos se tratan.</b> Los tuyos (identificación, contacto, facturación y pago) y los de tu hijo y vuestro entorno necesarios para el acompañamiento: nombre, edad, diagnóstico, desarrollo, comunicación, conducta, rutinas y escolarización, y lo que aportes en cuestionarios, registros, fotos de apoyos y sesiones.</p>
 <p><b>Para qué.</b> Prestar el programa ConectaTEA (sesiones, seguimiento, informes, apoyos y soporte); grabar las sesiones individuales si lo autorizas, para que puedas volver a verlas; grabar siempre las sesiones grupales y subirlas a la Escuela, que solo ven las familias del programa, para que se puedan ver en diferido (si no quieres salir en ellas, entra con la cámara apagada); resumir las sesiones; darte acceso a esta app, la Escuela y la comunidad; y la facturación.</p>
 <p><b>Base legal.</b> El contrato del programa (art. 6.1.b RGPD) y, para la información sobre el diagnóstico y el desarrollo de tu hijo (que la ley considera «datos de salud»), tu consentimiento expreso como madre, padre o tutor legal (art. 9.2.a RGPD).</p>
-<p><b>Quién accede.</b> Tu espacio solo lo ve Laura, con secreto profesional. Los profesionales que dan sesiones dentro del programa solo conocen lo que se comparte en esas sesiones. Si más adelante se incorpora alguien más al acompañamiento, se te avisará antes. Proveedores técnicos: Google (almacenamiento y app), Anthropic (asistente de IA), Zoom, Fathom (grabación y resumen), Skool (Escuela), Telegram (comunidad), GoHighLevel y Stripe. Algunos tienen sede en EE. UU.; las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas tipo de la Comisión Europea. No se ceden datos a nadie salvo obligación legal.</p>
+<p><b>Quién accede.</b> Tu espacio solo lo ve Laura, con secreto profesional. Los profesionales que dan sesiones dentro del programa solo conocen lo que se comparte en esas sesiones. Si más adelante se incorpora alguien más al acompañamiento, se te avisará antes. Laura se ayuda de herramientas de inteligencia artificial para organizarse y preparar las sesiones; las decisiones sobre tu hijo las toma siempre ella. Los proveedores técnicos (almacenamiento, videollamadas, grabación, plataforma, comunidad, gestión de clientes, pagos y asesoría fiscal) tratan los datos solo por encargo y con contrato de protección de datos. Si alguno los trata fuera de la Unión Europea, las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas tipo de la Comisión Europea. No se ceden datos a nadie salvo obligación legal.</p>
 <p><b>Cuánto tiempo.</b> Solo mientras estés en el programa (incluida la ampliación por garantía). En el mes siguiente a terminar se borra todo, también el acceso a la app. Puedes pedir antes una copia de tus materiales. Los datos de facturación se guardan el tiempo que exige la ley.</p>
 <p><b>Tus derechos.</b> Puedes acceder, corregir, borrar, limitar u oponerte, pedir la portabilidad y retirar tu permiso cuando quieras, escribiendo a laura@familiasconectatea.com. Retirarlo no afecta a lo anterior, pero puede impedir seguir con el acompañamiento personalizado. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+<p><b>Tu imagen y tu voz.</b> Solo si lo autorizas, se pueden usar fragmentos de las sesiones en los que sales tú en testimonios, redes sociales y la web de ConectaTEA. La cara y el nombre de tu hijo nunca, sin un permiso aparte. Puedes retirarlo cuando quieras desde «Privacidad», y desde ese momento no se publica nada nuevo tuyo.</p>
 <p><b>Otro progenitor.</b> Declaras tener la patria potestad y poder contratar el servicio. Si el otro progenitor pide información, se atenderá según la ley, avisándote antes.</p>`;
 
 // ── Registro ──
