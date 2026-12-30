@@ -154,6 +154,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .media b{font-weight:600}
 .nota{font-size:12px;color:var(--apoyo);margin:2px 4px 0}
 .leyenda{display:flex;gap:14px;font-size:12px;color:var(--apoyo);margin-top:8px}
+.leyenda{flex-wrap:wrap;row-gap:4px}.leyenda span.borde::before{background:transparent;border:1.5px solid var(--apoyo);box-sizing:border-box}
 .leyenda span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .barras.cobro .col{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .barras.cobro .col .pila{display:flex;flex-direction:column;width:100%;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:3px}
@@ -291,7 +292,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-30-a';
+const VERSION_APP = '2026-12-30-b';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -544,10 +545,10 @@ function cobroMeses(v, detalle) {
       el('h4', {}, 'Cobrado en ' + m.mes + ': ' + eur(m.eur), el('span', {}, ' · ' + (m.pagos === 1 ? '1 pago' : m.pagos + ' pagos'))),
       el('p', {}, eur(ghl) + ' por GHL · ' + eur(tr) + ' por transferencia'),
       m.gastos != null ? el('div', { class: m.hacienda ? 'trio cuatro' : 'trio' },
-        el('div', { class: 'c-turq' }, el('b', {}, eur(m.eur)), el('span', {}, 'entra')),
+        el('div', { class: 'c-turq' }, el('b', {}, eur(m.eur)), el('span', {}, 'ingresos')),
         el('div', { class: 'c-teja' }, el('b', {}, eur(m.gastos)), el('span', {}, 'gastos')),
         m.hacienda ? el('div', { class: 'c-teja' }, el('b', {}, eur(m.hacienda)), el('span', {}, 'Hacienda')) : '',
-        el('div', { class: m.beneficio >= 0 ? 'c-amar' : 'c-teja' }, el('b', {}, eur(m.beneficio)), el('span', {}, 'te quedas'))) : '',
+        el('div', { class: m.beneficio >= 0 ? 'c-amar' : 'c-teja' }, el('b', {}, eur(m.beneficio)), el('span', {}, 'beneficio'))) : '',
       (m.enQue || []).length ? el('div', {}, el('p', { class: 'sub' }, 'En qué se fue'), el('div', { class: 'tipos' }, ...m.enQue.map(([p, e, dentro]) => el('div', { class: 'tipo gasto' }, el('span', {}, p, dentro && dentro !== p + ' ' + eur(e) ? el('small', { class: 'dentro' }, dentro) : null), el('b', {}, eur(e)))))) : '',
       el('p', { class: 'sub' }, 'Qué entró'),
       filas.length ? el('div', { class: 'tipos' }, ...Object.entries(tipos).sort((a, b) => b[1].eur - a[1].eur).map(([t, x]) =>
@@ -568,8 +569,8 @@ function cobroMeses(v, detalle) {
     bar.append(c);
   });
   const toca = el('p', { class: 'toca' }, 'Toca un mes para ver qué entró y en qué se fue');
-  caja.append(bar, el('div', { class: 'leyenda' }, el('span', { style: '--c:#F4C84B' }, 'Te quedas'), el('span', { style: '--c:#EE8C73' }, 'Gastos y Hacienda')),
-    el('p', { class: 'toca', style: 'margin-top:2px' }, 'La barra entera es lo que entra.'), toca, det);
+  caja.append(bar, el('div', { class: 'leyenda' }, el('span', { class: 'borde' }, 'Ingresos (barra entera)'), el('span', { style: '--c:#EE8C73' }, 'Gastos y Hacienda'), el('span', { style: '--c:#F4C84B' }, 'Beneficio')),
+    toca, det);
   return caja;
 }
 // Familias nuevas del año: con transferencias (cálculo de renovaciones); si no, las que pagaron por GHL.
