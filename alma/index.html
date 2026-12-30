@@ -123,6 +123,8 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .tarj-cab .grande{font-size:34px;font-weight:600;line-height:1.1;margin:4px 0 2px;letter-spacing:-.5px}
 .tarj-cab .grande span{font-size:15px;font-weight:400;opacity:.92;letter-spacing:0}
 .tarj-cuerpo{padding:14px 16px 16px}
+.plegable .tarj-cab{cursor:pointer;-webkit-tap-highlight-color:transparent}.tarj-cab small.pista{margin-top:8px;font-size:12px;opacity:.85}
+.mov.abre{cursor:pointer;-webkit-tap-highlight-color:transparent}.mov.abre .q .fl{color:var(--apoyo);font-size:11px;margin-left:4px}
 .tarj h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--marca)}
 .tarj p{margin:4px 0 0;font-size:13.5px;color:var(--apoyo)}
 .tarj p b{color:var(--texto);font-weight:600}
@@ -292,7 +294,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-30-b';
+const VERSION_APP = '2026-12-30-c';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -578,6 +580,14 @@ function nuevasDelAnio(v) {
   const c = v.recurrencia && v.recurrencia[String(v.anio)];
   return c ? c.cohortes.reduce((n, x) => n + x[1], 0) : v.nuevasAnio;
 }
+// Tarjeta plegable: se ve la cabecera con la cifra; al tocarla se abre el detalle y al volver a tocarla se cierra.
+function plegable(sec) {
+  const cab = sec.querySelector('.tarj-cab'), cuerpo = sec.querySelector('.tarj-cuerpo');
+  const pista = el('small', { class: 'pista' }, 'Toca para ver el detalle ▾');
+  cab.append(pista); cuerpo.hidden = true; sec.classList.add('plegable');
+  cab.onclick = () => { cuerpo.hidden = !cuerpo.hidden; pista.textContent = cuerpo.hidden ? 'Toca para ver el detalle ▾' : 'Toca para cerrar ▴'; };
+  return sec;
+}
 function verNegocio() {
   const n = DATOS.negocio || {}, out = [];
   $('neg-sub').textContent = n.actualizado ? 'Actualizado a las ' + hora(n.actualizado) : 'Lo estoy preparando';
@@ -633,10 +643,16 @@ function verNegocio() {
               ...pend.map(p => { const [a, m] = p.cuando.split('-'); const mes = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+m - 1];
                 return el('div', {}, '· ', el('b', {}, eur(p.eur)), /renta/i.test(p.concepto) ? ' en junio de ' + a + ', la renta (aprox.)' : ' antes del 20 de ' + mes + ' (' + p.concepto.toLowerCase() + ')'); }),
               el('div', {}, 'No gastes ese dinero aunque esté en la cuenta.')) : '',
-            el('div', { class: 'movs' }, ...hac.lista.map(p => el('div', { class: 'mov' },
-              el('span', { class: 'q' }, p.concepto + ' · ' + fecha(p.cuando), el('small', {}, p.dentro)),
-              el('span', { class: 'v ' + (p.pagado ? 'g' : 't') }, p.pagado ? 'Pagado' : 'Pendiente'),
-              el('b', {}, eur(p.eur))))),
+            el('p', { class: 'toca' }, 'Toca un trimestre para ver qué se pagó'),
+            el('div', { class: 'movs' }, ...hac.lista.map(p => {
+              const dentro = el('small', {}, p.dentro), fl = el('span', { class: 'fl' }, '▾');
+              dentro.hidden = true;
+              const fila = el('div', { class: 'mov abre' },
+                el('span', { class: 'q' }, p.concepto + ' · ' + fecha(p.cuando), fl, dentro),
+                el('span', { class: 'v ' + (p.pagado ? 'g' : 't') }, p.pagado ? 'Pagado' : 'Pendiente'),
+                el('b', {}, eur(p.eur)));
+              fila.onclick = () => { dentro.hidden = !dentro.hidden; fl.textContent = dentro.hidden ? '▾' : '▴'; };
+              return fila; })),
             el('p', {}, 'Cifras del informe de Noelia. La renta es una estimación mía y cambiará con lo que entre en diciembre.'))));
       }
     }
@@ -649,7 +665,7 @@ function verNegocio() {
       const nuevas = (p) => Math.ceil(base / (pr.programa + pr.renovacion * p / 100));
       const entraron = rc['2026'].cohortes.reduce((n, c) => n + c[1], 0);
       const maxc = Math.max(...coh.map(c => c[1]), 1);
-      out.push(el('section', { class: 'tarj' },
+      out.push(plegable(el('section', { class: 'tarj' },
         el('div', { class: 'tarj-cab' }, el('small', {}, 'Renovaciones'),
           el('div', { class: 'grande' }, pct + ' %', el('span', {}, ' · ' + ult.renovaron + ' de ' + ult.terminadas + ' familias renovaron'))),
         el('div', { class: 'tarj-cuerpo' },
@@ -664,7 +680,7 @@ function verNegocio() {
             el('p', {}, 'Para ' + eur(v.objetivo2027) + ' en 2027 necesitas unas'),
             el('div', { class: 'big' }, Math.ceil(nuevas(pct) / 12) + ' familias nuevas al mes'),
             el('p', {}, nuevas(pct) + ' en el año, si renuevan ' + pct + ' de cada 100. Si renovaran 50 de cada 100: ' + Math.ceil(nuevas(50) / 12) + ' al mes.'),
-            el('p', {}, 'En 2026 entraron ' + entraron + ' (unas ' + Math.round(entraron / 12) + ' al mes).')))));
+            el('p', {}, 'En 2026 entraron ' + entraron + ' (unas ' + Math.round(entraron / 12) + ' al mes).'))))));
     }
     if ((v.aMedias || []).length) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' },
       el('h3', {}, 'Pagos que se quedaron a medias'), el('p', {}, 'Últimos 30 días. Quizá merece la pena escribirles.'),
