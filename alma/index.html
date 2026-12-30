@@ -158,11 +158,11 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .barras.cobro .col{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .barras.cobro .col .pila{display:flex;flex-direction:column;width:100%;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:3px}
 .barras.cobro .col .pila u{display:block;text-decoration:none}
-.barras.cobro .col .pila .g{background:var(--marca)}.barras.cobro .col .pila .t{background:#EE8C73}
-.barras.cobro .col:not(.sel) .pila{opacity:.45}
+.barras.cobro .col .pila .q{background:#F4C84B}.barras.cobro .col .pila .t{background:#EE8C73}
+.barras.cobro.elegido .col:not(.sel) .pila{opacity:.45}
 .barras.cobro .col.sel em{color:var(--marca);font-weight:700}
 .toca{font-size:12px;color:var(--apoyo);text-align:center;margin:6px 0 0}
-.mesdet{margin-top:12px;border-top:1px solid #E6EEEE;padding-top:12px}
+.mesdet{margin-top:12px;border-top:1px solid #E6EEEE;padding-top:12px}.mesdet:empty{display:none}
 .mesdet h4{margin:0;font-size:15px;font-weight:600;color:var(--texto)}
 .mesdet h4 span{font-weight:400;color:var(--apoyo);font-size:13px}
 .tipos{display:flex;flex-direction:column;gap:6px;margin:10px 0}
@@ -291,7 +291,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-28-h';
+const VERSION_APP = '2026-12-30-a';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -528,7 +528,13 @@ function cobroMeses(v, detalle) {
   const caja = el('div', {}), det = el('div', { class: 'mesdet' });
   const max = Math.max(...v.meses.map(m => m.eur), 1);
   const bar = el('div', { class: 'barras cobro' });
+  let abierto = -1;
   const elegir = (i) => {
+    if (i === abierto) {  // volver a tocar el mismo mes lo cierra
+      abierto = -1; bar.classList.remove('elegido'); bar.querySelectorAll('.col').forEach(c => c.classList.remove('sel'));
+      det.replaceChildren(); toca.textContent = 'Toca un mes para ver qué entró y en qué se fue'; return;
+    }
+    abierto = i; bar.classList.add('elegido'); toca.textContent = 'Vuelve a tocar el mes para cerrarlo';
     bar.querySelectorAll('.col').forEach((c, k) => c.classList.toggle('sel', k === i));
     const m = v.meses[i], filas = (detalle || [])[i] || [];
     const tipos = {};
@@ -552,17 +558,18 @@ function cobroMeses(v, detalle) {
         el('b', {}, eur(e))))));
   };
   v.meses.forEach((m, i) => {
-    const ghl = m.ghl || 0, tr = Math.max(0, m.eur - ghl);
-    const pila = el('div', { class: 'pila' }, el('u', { class: 't' }), el('u', { class: 'g' }));
-    pila.children[0].style.height = Math.round(70 * tr / max) + 'px';
-    pila.children[1].style.height = Math.round(70 * ghl / max) + 'px';
+    // Barra = lo que entra; abajo lo que se va (gastos + Hacienda), arriba en amarillo lo que te quedas.
+    const sale = Math.min(m.eur, (m.gastos || 0) + (m.hacienda || 0)), queda = Math.max(0, m.eur - sale);
+    const pila = el('div', { class: 'pila' }, el('u', { class: 'q' }), el('u', { class: 't' }));
+    pila.children[0].style.height = Math.round(70 * queda / max) + 'px';
+    pila.children[1].style.height = Math.round(70 * sale / max) + 'px';
     const c = el('div', { class: 'col' }, el('b', {}, m.eur ? (m.eur >= 1000 ? Math.round(m.eur / 1000) + 'k' : String(m.eur)) : ''), pila, el('em', {}, m.mes));
     c.onclick = () => elegir(i);
     bar.append(c);
   });
-  caja.append(bar, el('div', { class: 'leyenda' }, el('span', { style: '--c:var(--marca)' }, 'GHL'), el('span', { style: '--c:#EE8C73' }, 'Transferencia')),
-    el('p', { class: 'toca' }, 'Toca un mes para ver qué entró'), det);
-  elegir(v.meses.length - 1);
+  const toca = el('p', { class: 'toca' }, 'Toca un mes para ver qué entró y en qué se fue');
+  caja.append(bar, el('div', { class: 'leyenda' }, el('span', { style: '--c:#F4C84B' }, 'Te quedas'), el('span', { style: '--c:#EE8C73' }, 'Gastos y Hacienda')),
+    el('p', { class: 'toca', style: 'margin-top:2px' }, 'La barra entera es lo que entra.'), toca, det);
   return caja;
 }
 // Familias nuevas del año: con transferencias (cálculo de renovaciones); si no, las que pagaron por GHL.
