@@ -38,6 +38,13 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 .bola span{font-size:12px;opacity:.85}
 .fam{background:var(--turq);color:var(--turq-txt)}
 .neg{background:var(--teja);color:var(--teja-txt)}
+.per{background:#FFF0C7;color:#6B4C00}
+.cas{background:#E7EEDD;color:#3F5A2A}
+.apunta{display:flex;flex-direction:column;gap:8px}
+.apunta input{width:100%;border:1.5px solid #BFDAD7;border-radius:14px;padding:11px 14px;background:#FAFDFD;font-size:16px}
+.apunta input:focus{outline:2px solid var(--marca)}
+.apunta button{border:0;border-radius:14px;background:var(--marca);color:#fff;font-weight:600;min-height:46px;cursor:pointer}
+.apunta button:disabled{opacity:.5}
 .pedir{margin-top:auto;padding-top:20px;display:flex;gap:8px;align-items:flex-end}
 .pedir textarea{flex:1;min-height:50px;max-height:140px;resize:none;border:1px solid var(--borde);border-radius:25px;padding:13px 18px;background:var(--sup);font-size:16px;line-height:1.4}
 .pedir textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
@@ -236,6 +243,12 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
     <button class="bola neg" type="button" id="b-negocio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
       <b>Negocio</b><span id="neg-txt">Muy pronto</span></button>
+    <button class="bola per" type="button" id="b-personal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <b>Personal</b><span>Tus gastos</span></button>
+    <button class="bola cas" type="button" id="b-casa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/></svg>
+      <b>Casa</b><span>Las cuentas de casa</span></button>
   </div>
   <form class="pedir" id="f-inicio">
     <label for="t-inicio" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Dime qué quieres que haga</label>
@@ -281,6 +294,23 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
   <div id="neg-lista" class="neg-lista"></div>
 </div>
 
+<div class="app" id="v-personal" hidden>
+  <div class="cab">
+    <button class="volver" type="button" id="b-volver5" aria-label="Volver">‹</button>
+    <div><b id="per-tit">Personal</b><small id="per-sub"></small></div>
+  </div>
+  <div class="neg-lista">
+    <div id="per-resumen"></div>
+    <section class="tarj"><div class="tarj-cuerpo"><h3>Apuntar un gasto</h3>
+      <form class="apunta" id="f-gasto">
+        <input id="g-que" aria-label="En qué lo has gastado" placeholder="¿En qué? Por ejemplo, farmacia" maxlength="40" autocomplete="off">
+        <input id="g-eur" aria-label="Cuánto, en euros" placeholder="¿Cuánto? Por ejemplo, 12,50" inputmode="decimal" maxlength="9" autocomplete="off">
+        <button id="b-gasto">Apuntar</button>
+      </form><p id="g-aviso" role="status"></p></div></section>
+    <div id="per-lista" class="neg-lista" style="padding:0"></div>
+  </div>
+</div>
+
 <div class="app" id="v-familias" hidden style="height:100%">
   <div class="cab">
     <button class="volver" type="button" id="b-volver2" aria-label="Volver">‹</button>
@@ -294,7 +324,7 @@ h1{margin:1px 0 0;font-weight:600;font-size:22px;color:var(--marca);letter-spaci
 const API = 'https://script.google.com/macros/s/AKfycbxgjPOSA7_SrD5orRMiR9kKFPjZATme8ic68UuaJM4d3EY39WGGQCBOqB9ZjkDcayoXmg/exec';
 const $ = (id) => document.getElementById(id);
 // Si hay una versión nueva publicada, la app se recarga sola (como mucho una vez por versión).
-const VERSION_APP = '2026-12-30-c';
+const VERSION_APP = '2027-01-01-a';
 async function mirarVersion() {
   try {
     const t = await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -320,7 +350,7 @@ async function srv(fn, ...args) {
   if (d.error) throw new Error(d.error);
   return d.r;
 }
-function ver(v) { ['login', 'inicio', 'chat', 'familias', 'correo', 'negocio'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
+function ver(v) { ['login', 'inicio', 'chat', 'familias', 'correo', 'negocio', 'personal'].forEach(n => $('v-' + n).hidden = n !== v); if (v === 'chat') pintarHilo(true); }
 
 function hora(t) { return new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
 function diaHora(t) {
@@ -442,7 +472,7 @@ function pintarHilo(forzar) {
 async function leer() {
   if (!LLAVE || pidiendo) return;
   pidiendo = true;
-  try { DATOS = await srv('almaLeer', CLAVE, LLAVE); pintarInicio(); if (!$('v-chat').hidden) pintarHilo(); }
+  try { DATOS = await srv('almaLeer', CLAVE, LLAVE); pintarInicio(); if (!$('v-chat').hidden) pintarHilo(); if (!$('v-personal').hidden) pintarPersonal(); }
   catch (e) { if (String(e.message).includes('SIN_ACCESO')) { guarda('alma_llave', null); LLAVE = null; ver('login'); } }
   pidiendo = false;
 }
@@ -707,6 +737,50 @@ function verNegocio() {
   $('neg-lista').replaceChildren(...out);
   ver('negocio');
 }
+// Personal y Casa: cuentas de Laura, aparte de la empresa. Las guarda el Mac (alma-personal.py); un gasto nuevo viaja como orden a Alma.
+const eurC = (n) => { const [a, b] = Math.abs(n || 0).toFixed(2).split('.'); return (n < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (b === '00' ? '' : ',' + b) + ' €'; };
+let QUIEN = 'laura';
+function pintarPersonal() {
+  const per = (DATOS.negocio || {}).personal, casa = QUIEN === 'casa', c = per && per[QUIEN];
+  $('per-tit').textContent = casa ? 'Casa' : 'Personal';
+  $('per-sub').textContent = new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(/^./, x => x.toUpperCase());
+  if (!c) { $('per-resumen').replaceChildren(el('div', { class: 'nada' }, 'Estoy preparando tus cuentas. En un rato las tienes aquí.')); $('per-lista').replaceChildren(); return; }
+  const fijos = c.fijos.reduce((s, f) => s + f[1], 0), queda = c.entra - fijos - c.sueltos;
+  $('per-resumen').replaceChildren(el('section', { class: 'tarj' },
+    el('div', { class: 'tarj-cab' }, el('small', {}, queda >= 0 ? 'Este mes te quedan' : 'Este mes te has pasado en'), el('div', { class: 'grande' }, eurC(Math.abs(queda)))),
+    el('div', { class: 'tarj-cuerpo' }, el('div', { class: 'trio' },
+      el('div', { class: 'c-turq' }, el('b', {}, eur(c.entra)), el('span', {}, casa ? 'lo que pones' : 'sueldo')),
+      el('div', { class: 'c-teja' }, el('b', {}, eur(fijos)), el('span', {}, 'gastos fijos')),
+      el('div', { class: 'c-amar' }, el('b', {}, eur(c.sueltos)), el('span', {}, 'otros gastos'))))));
+  const out = [];
+  out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' }, el('h3', {}, 'Otros gastos de este mes'),
+    c.movs.length ? el('div', { class: 'movs' }, ...c.movs.map(([d, q, e]) => el('div', { class: 'mov' }, el('span', { class: 'd' }, String(d)), el('span', { class: 'q' }, q), el('b', {}, eurC(e)))))
+      : el('p', {}, 'Todavía no has apuntado ninguno.'),
+    c.n > c.movs.length ? el('p', {}, 'Y ' + (c.n - c.movs.length) + ' más.') : null)));
+  out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' }, el('h3', {}, 'Gastos fijos de cada mes'),
+    c.fijos.length ? el('div', { class: 'tipos' }, ...[...c.fijos].sort((a, b) => b[1] - a[1]).map(([q, e]) => el('div', { class: 'tipo' }, el('span', {}, q), el('b', {}, eurC(e)))))
+      : el('p', {}, 'Dime por el chat qué se paga en casa cada mes (luz, agua, comida…) y te lo pongo aquí.'))));
+  if (c.antes.length) out.push(el('section', { class: 'tarj' }, el('div', { class: 'tarj-cuerpo' }, el('h3', {}, 'Otros gastos de meses anteriores'),
+    el('div', { class: 'tipos' }, ...[...c.antes].reverse().map(([m, e]) => el('div', { class: 'tipo' }, el('span', {}, new Date(m + '-15').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })), el('b', {}, eurC(e))))))));
+  out.push(el('p', { class: 'nota' }, 'Esto es solo tuyo: no va a la contabilidad de la empresa ni lo ve la gestoría.'));
+  $('per-lista').replaceChildren(...out);
+}
+function verPersonal(q) { QUIEN = q; $('g-aviso').textContent = ''; $('f-gasto').reset(); pintarPersonal(); ver('personal'); }
+$('b-personal').onclick = () => verPersonal('laura');
+$('b-casa').onclick = () => verPersonal('casa');
+$('b-volver5').onclick = () => { ver('inicio'); pintarInicio(); };
+$('f-gasto').onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $('g-que').value.trim().replace(/["\n]/g, ' '), t = $('g-eur').value.replace(/[€\s]/g, '').replace(',', '.'), v = Number(t);
+  if (!q || !/^\d+(\.\d{1,2})?$/.test(t) || !(v > 0)) { $('g-aviso').textContent = 'Pon en qué ha sido y cuánto, por ejemplo 12,50.'; return; }
+  const donde = QUIEN, hoy = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  $('b-gasto').disabled = true;
+  try {
+    DATOS = await srv('almaEnviar', CLAVE, LLAVE, 'Apunta este gasto en mis cuentas ' + (donde === 'casa' ? 'de casa' : 'personales') + ': ' + eurC(v) + ', «' + q + '», del ' + hoy + '. (Alma: alma-personal.py gasto ' + donde + ')', []);
+    $('f-gasto').reset(); $('g-aviso').textContent = 'Enviado: ' + q + ', ' + eurC(v) + '. En un minuto lo ves aquí abajo.';
+  } catch (err) { $('g-aviso').textContent = 'No se ha podido enviar. Mira la conexión y prueba otra vez.'; }
+  $('b-gasto').disabled = false;
+};
 $('b-negocio').onclick = verNegocio;
 $('b-volver4').onclick = () => { ver('inicio'); pintarInicio(); };
 
